@@ -44,8 +44,22 @@ export default function Ask() {
                 </p>
                 {q.source === "reference" ? (
                   <p className="sub">
-                    The model&apos;s query did not match the reference today, so the reference
-                    query&apos;s own result is shown.
+                    {q.status === "unavailable" ? (
+                      <>
+                        No model answered today
+                        {q.reason ? (
+                          <>
+                            {" "}(<V src={F} at={`${at}/reason`} value={q.reason} />)
+                          </>
+                        ) : null}
+                        , so the reference query&apos;s own result is shown.
+                      </>
+                    ) : (
+                      <>
+                        The model&apos;s query did not match the reference today, so the reference
+                        query&apos;s own result is shown.
+                      </>
+                    )}
                   </p>
                 ) : null}
                 {q.rows.length ? (
