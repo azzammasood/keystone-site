@@ -15,6 +15,8 @@ export interface Envelope<Row> {
   row_count: number;
   rows: Row[];
   status?: { state: State; detail: string };
+  // envelope 1.2: what the rows cannot tell a reader; shown next to the data.
+  limitations?: string[];
 }
 
 export interface Signal {
@@ -46,6 +48,66 @@ export interface RadarRow {
 export interface ProjectRow extends Omit<RadarRow, "top_signals" | "scored" | "unscored_reason" | "rank"> {
   components: Signal[];
   criticality_inputs: Record<string, unknown>;
+  // project_page v2 (ADR-098): the signal explainer; null when the repository has no fragility.
+  explanation?: Explanation | null;
+}
+
+export interface Driver {
+  name: string;
+  available: boolean;
+  sub: number | null;
+  weight: number;
+  effective_weight: number | null;
+  points: number | null;
+  share: number | null;
+  counterfactual: { reachable: boolean; needed_sub: number | null; change: number | null; why: string } | null;
+}
+
+export interface Explanation {
+  explain_version: string;
+  cut: string;
+  fragility: number;
+  reference: string;
+  reference_size: number;
+  percentile: number;
+  in_top_decile: boolean;
+  outside_top_decile_at_most: number | null;
+  drivers: Driver[];
+  movement: {
+    previous_cut: string;
+    previous_fragility: number;
+    fragility_change: number;
+    components: { name: string; previous_sub: number; sub_change: number | null }[];
+  } | null;
+  text?: { sentences: string[]; source: "template" | "model"; model: string | null; detail: string };
+}
+
+// eval_health (ADR-101): one row per golden-set suite, pooled over seven days.
+export interface EvalHealthRow {
+  suite: string;
+  window_start: string;
+  window_end: string;
+  items: number;
+  scored: number;
+  passed: number;
+  skipped: number;
+  score: number | null;
+  wilson_low: number | null;
+  wilson_high: number | null;
+  bootstrap_low: number | null;
+  bootstrap_high: number | null;
+  floor: number | null;
+  status: string;
+}
+
+// pipeline_metrics ai[] (ADR-094): language-model features with at least one answer.
+export interface AiFeature {
+  feature: string;
+  attempts: number;
+  answers: number;
+  tokens: number;
+  models: string[];
+  last_answer: string;
 }
 
 export interface BacktestRepo {
@@ -156,6 +218,7 @@ export interface PipelineMetrics {
     probes?: { name: string; ok: boolean }[];
   };
   engines: Engine[];
+  ai?: AiFeature[];
   totals: {
     events_processed: number;
     events_stored: number;
@@ -243,4 +306,39 @@ export interface FetchReport {
   error?: string;
   index_generated_at?: string;
   files: Record<string, { ok: boolean; reason?: string }>;
+}
+
+// incident_atlas (ADR-096, ADR-106): one labelled OSV advisory; no advisory text is published.
+export interface AtlasRow {
+  vuln_id: string;
+  osv_url: string;
+  published_at: string | null;
+  packages: string[];
+  repos: { repo_id: number; repo_full_name: string | null }[];
+  incident_class: string;
+  is_repo_level: boolean;
+  model: string;
+  second_model: string;
+  prompt_version: string;
+  labelled_at: string;
+}
+
+// ask_prepared (ADR-106): an example question answered on the real query pack.
+export interface PreparedRow {
+  id: string;
+  question: string;
+  expect: "answer" | "refuse";
+  status: string;
+  source: "model" | "reference" | "refusal" | "none";
+  verified: boolean;
+  text: string;
+  reason: string;
+  sql: string;
+  columns: string[];
+  rows: (string | number | boolean | null)[][];
+  row_count: number;
+  chart: string;
+  as_of: string | null;
+  model: string | null;
+  tokens: number;
 }

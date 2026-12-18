@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Page } from "@/components/Page";
 import { Source, Status, Unavailable } from "@/components/Status";
 import { V } from "@/components/V";
@@ -16,6 +17,9 @@ export default function Backtests() {
       title="Would the signals have shown it?"
       lede="Past supply-chain incidents, scored with only the data that existed before each one. A check of the method, not a claim that any incident was foreseeable."
     >
+      <p className="sub">
+        More incidents, sorted by type from OSV advisories: the <Link href="/atlas/">Incident Atlas</Link>.
+      </p>
       {r.ok ? (
         <>
           <Status file={F} env={r.data} />

@@ -2,11 +2,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import type {
+  AtlasRow,
+  PreparedRow,
   BacktestRow,
   BenchmarkRow,
   BriefRow,
   Catalog,
   Envelope,
+  EvalHealthRow,
   FetchReport,
   Glossary,
   Lineage,
@@ -52,6 +55,9 @@ export const projects = () => load<Envelope<ProjectRow>>("project_pages.json");
 export const backtests = () => load<Envelope<BacktestRow>>("backtests.json");
 export const briefs = () => load<Envelope<BriefRow>>("brief.json");
 export const benchmarks = () => load<Envelope<BenchmarkRow>>("benchmarks.json");
+export const atlas = () => load<Envelope<AtlasRow>>("incident_atlas.json");
+export const prepared = () => load<Envelope<PreparedRow>>("ask_prepared.json");
+export const evalHealth = () => load<Envelope<EvalHealthRow>>("eval_health.json");
 export const metrics = () => load<PipelineMetrics>("pipeline_metrics.json");
 export const lineage = () => load<Lineage>("metadata/lineage.json");
 export const catalog = () => load<Catalog>("metadata/catalog.json");

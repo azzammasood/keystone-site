@@ -9,6 +9,9 @@ const LINKS = [
   ["/pipeline/", "Pipeline Live"],
   ["/backtests/", "Backtests"],
   ["/lineage/", "Lineage"],
+  ["/ask/", "Ask"],
+  ["/atlas/", "Atlas"],
+  ["/health/", "AI health"],
   ["/stack/", "Tech stack"],
   ["/about/", "About"],
 ] as const;
