@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { Explain } from "@/components/Explain";
 import { Page } from "@/components/Page";
 import { repoLabel } from "@/components/RadarTable";
 import { Source, Status } from "@/components/Status";
@@ -92,6 +93,7 @@ export default async function Project({ params }: Props) {
           <V src={F} at={`${at}/note`} value={row.note} />
         </p>
       ) : null}
+      {row.explanation ? <Explain file={F} at={`${at}/explanation`} x={row.explanation} /> : null}
       <h3>Signals</h3>
       {/* A table on desktop; below 640px each row stacks as a card (globals.css, table.stack).
           The explicit roles keep the table semantics when the CSS changes the display. */}

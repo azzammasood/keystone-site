@@ -50,3 +50,20 @@ export function SourceAt({ file, at, iso }: { file: string; at: string; iso: str
     </p>
   );
 }
+
+// Envelope 1.2 `limitations`: what the rows cannot tell a reader, shown next to the data.
+export function Limitations({ file, env }: { file: string; env: Envelope<unknown> }) {
+  if (!env.limitations?.length) return null;
+  return (
+    <details>
+      <summary>What these figures cannot tell you</summary>
+      <ul>
+        {env.limitations.map((l, i) => (
+          <li key={i}>
+            <V src={file} at={`/limitations/${i}`} value={l} />
+          </li>
+        ))}
+      </ul>
+    </details>
+  );
+}
