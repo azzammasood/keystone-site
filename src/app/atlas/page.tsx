@@ -32,7 +32,7 @@ export default function Atlas() {
         <>
           <Status file={F} env={r.data} />
           <div className="tbl">
-            <table className="stack" role="table">
+            <table className="cards" role="table">
               <thead role="rowgroup">
                 <tr role="row">
                   <th role="columnheader" scope="col">type</th>
@@ -62,7 +62,7 @@ export default function Atlas() {
           <h3>Labelled advisories</h3>
           {r.data.rows.length ? (
             <div className="tbl">
-              <table className="stack" role="table">
+              <table className="cards" role="table">
                 <thead role="rowgroup">
                   <tr role="row">
                     <th role="columnheader" scope="col">advisory</th>

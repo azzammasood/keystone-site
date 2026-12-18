@@ -31,7 +31,7 @@ export default function Health() {
         <>
           <Status file={E} env={ev.data} />
           <div className="tbl">
-            <table className="stack" role="table">
+            <table className="cards" role="table">
               <thead role="rowgroup">
                 <tr role="row">
                   <th role="columnheader" scope="col">suite</th>
@@ -107,7 +107,7 @@ export default function Health() {
       {m.ok && m.data.ai?.length ? (
         <>
           <div className="tbl">
-            <table className="stack" role="table">
+            <table className="cards" role="table">
               <thead role="rowgroup">
                 <tr role="row">
                   <th role="columnheader" scope="col">feature</th>
