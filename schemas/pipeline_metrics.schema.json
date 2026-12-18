@@ -238,6 +238,38 @@
               "type": "string"
             }
           }
+        },
+        "retention": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "description": "Silver retention (ADR-089): hours retired from silver after the rollup.",
+          "required": [
+            "retired_hours",
+            "retired_events",
+            "late_skipped_hours",
+            "name_runs"
+          ],
+          "properties": {
+            "retired_hours": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retired_events": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "late_skipped_hours": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "name_runs": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
         }
       }
     },
@@ -711,6 +743,49 @@
           }
         }
       ]
+    },
+    "ai": {
+      "type": "array",
+      "description": "Language-model features with at least one answer, from the call ledger (ADR-094).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "feature",
+          "attempts",
+          "answers",
+          "tokens",
+          "models",
+          "last_answer"
+        ],
+        "properties": {
+          "feature": {
+            "type": "string"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "answers": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "models": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "last_answer": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
     }
   }
 }

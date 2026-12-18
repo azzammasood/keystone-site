@@ -33,6 +33,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - name: Schemas from keystone-pipeline main (a contract change never blocks the exports)
+        run: node scripts/sync-schemas.mjs
       - name: Exports from release site-data
         run: npm run data
       - run: npm run build
