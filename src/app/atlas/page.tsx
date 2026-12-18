@@ -98,7 +98,9 @@ export default function Atlas() {
                             : "not in the warehouse"}
                         </td>
                         <td role="cell" data-label="repositories">
-                          {a.repos.length
+                          {!a.is_repo_level
+                            ? "not shown: a new or typosquatted package can claim any repository"
+                            : a.repos.length
                             ? a.repos.map((x, j) => {
                                 const name = (
                                   <V src={F} at={`${at}/repos/${j}/repo_full_name`} value={x.repo_full_name} wrap>
