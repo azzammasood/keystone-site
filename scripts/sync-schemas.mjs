@@ -28,5 +28,18 @@ for (const f of [...names].sort()) {
   console.log(`${f}: ${local === null ? "new in" : "differs from"} keystone-pipeline main`);
   if (!check) writeFileSync(`schemas/${f}`, upstream);
 }
+// The ask parity cases (ADR-107): the site's ports must agree with the pipeline's Python.
+{
+  const raw = `https://raw.githubusercontent.com/${REPO}/main/tests/fixtures/ask_parity.json`;
+  const res = await fetch(raw, { headers: { "User-Agent": UA } });
+  if (!res.ok) throw new Error(`ask_parity.json: HTTP ${res.status}`);
+  const upstream = await res.text();
+  const local = existsSync("fixtures/ask_parity.json") ? readFileSync("fixtures/ask_parity.json", "utf8") : null;
+  if (upstream !== local) {
+    differ++;
+    console.log("fixtures/ask_parity.json: differs from keystone-pipeline main");
+    if (!check) writeFileSync("fixtures/ask_parity.json", upstream);
+  }
+}
 console.log(differ ? `${differ} schema(s) ${check ? "differ" : "updated"}` : "schemas match keystone-pipeline main");
 process.exitCode = check && differ ? 1 : 0;

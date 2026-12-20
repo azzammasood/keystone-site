@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { AskBox } from "@/components/AskBox";
 import { Page } from "@/components/Page";
 import { Limitations, Source, Status, Unavailable } from "@/components/Status";
 import { V } from "@/components/V";
@@ -22,8 +23,10 @@ export default function Ask() {
     <Page
       eyebrow="ask the radar"
       title="Questions, answered by query"
-      lede="A free language model turns a question into one SQL query over the published tables; code checks the query (read-only, allowed tables and columns, a row cap) and fills every number in the answer from the result. These example questions are asked again every day, and a model answer is shown only when its rows match a hand-written reference query."
+      lede="A free language model turns a question into one SQL query over the published tables; code checks the query (read-only, allowed tables and columns, a row cap) and fills every number in the answer from the result. Your question runs in your own browser over the published tables. The example questions further down are asked again every day, and a model answer is shown there only when its rows match a hand-written reference query."
     >
+      <AskBox />
+      <h3 style={{ marginTop: 30 }}>Example questions, answered every day</h3>
       {r.ok ? (
         <>
           <Status file={F} env={r.data} />

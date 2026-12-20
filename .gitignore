@@ -7,3 +7,7 @@ test-results/
 playwright-report/
 *.tsbuildinfo
 .env*
+
+# Built at build time (scripts/sync-duckdb.mjs, scripts/fetch-data.mjs)
+/public/duckdb/
+/public/data/ask/

@@ -26,6 +26,9 @@ jobs:
     timeout-minutes: 45
     env:
       KEYSTONE_BASE_PATH: /keystone-site
+      # Free-text ask (ADR-107): the Worker's address and Turnstile's site key are public.
+      NEXT_PUBLIC_ASK_URL: https://keystone-ask.ahmaduzzammasood.workers.dev
+      NEXT_PUBLIC_TURNSTILE_SITE_KEY: 0x4AAAAAAG3rWoRQFlSylvfa
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -37,6 +40,8 @@ jobs:
         run: node scripts/sync-schemas.mjs
       - name: Exports from release site-data
         run: npm run data
+      - name: DuckDB-WASM engine and extensions (pinned SHA-256)
+        run: node scripts/sync-duckdb.mjs
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: Trace and accessibility on the live exports
