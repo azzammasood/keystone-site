@@ -64,6 +64,15 @@ describe("askQuestion", () => {
     expect((await askQuestion("q", api([{ status: "blocked", reason: "x" }]), open(db([])), noTurnstile)).status).toBe("block");
   });
 
+  test("the Turnstile check runs only when the Worker asks for it", async () => {
+    let checks = 0;
+    const turn = async () => (checks++, "tok");
+    await askQuestion("q", api([{ status: "refused", reason: "no" }]), open(db([])), turn);
+    expect(checks).toBe(0);
+    await askQuestion("q", api([{ status: "challenge" }, planned(GOOD)]), open(db([["a", 1.5]])), turn);
+    expect(checks).toBe(1);
+  });
+
   test("no rows is answered by code", async () => {
     const a = await askQuestion("q", api([planned(GOOD)], "{{row_count}} rows."), open(db([])), noTurnstile);
     expect(a.text).toContain("None: no rows match.");

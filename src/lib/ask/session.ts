@@ -66,9 +66,12 @@ export async function askQuestion(
     attempts,
   });
 
-  // The database loads while the Worker plans.
+  // The database loads while the Worker plans. The first ask carries no Turnstile token: the
+  // router's answers (refusals, blocks, template queries) cost nothing and need none; only when
+  // the Worker asks for the check does the widget run.
   const opening = open();
-  let reply = await api.ask(question, await turnstile());
+  let reply = await api.ask(question, null);
+  if (reply.status === "challenge") reply = await api.ask(question, await turnstile());
   attempts.push(...(reply.attempts ?? []));
   const remaining = reply.remaining ?? null;
   trace.push({ step: "router", outcome: reply.status, detail: reply.rule ?? "" });
