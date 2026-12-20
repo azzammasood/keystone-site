@@ -63,5 +63,10 @@ jobs:
           set -eu
           code=$(curl -s -o /dev/null -w '%{http_code}' "$WORKER_URL/v1/quota")
           test "$code" = 403 || { echo "no-origin request returned $code, expected 403"; exit 1; }
-          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Origin: https://azzammasood.github.io" "$WORKER_URL/v1/quota")
+          # New secrets reach the Worker within seconds; the first request after them can fail.
+          for i in 1 2 3 4 5 6; do
+            code=$(curl -s -o /dev/null -w '%{http_code}' -H "Origin: https://azzammasood.github.io" "$WORKER_URL/v1/quota")
+            [ "$code" = 200 ] && break
+            sleep 10
+          done
           test "$code" = 200 || { echo "site origin returned $code, expected 200"; exit 1; }
