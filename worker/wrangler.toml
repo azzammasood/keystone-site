@@ -1,0 +1,32 @@
+# Ask the radar Worker (ADR-107). Deployed by .github/workflows/worker-deploy.yml on every change
+# to worker/ or src/lib/ask/rules/. Free plan: Workers + one SQLite-backed Durable Object, on the
+# owner's Cloudflare account (shared with Roshni; Keystone has its own Worker, Turnstile widget
+# and caps). Secrets (never in this file): GROQ_API_KEY, OPENROUTER_API_KEY, TURNSTILE_SECRET
+# (copied from repo secrets on every deploy) and VISITOR_SALT (created once, kept).
+name = "keystone-ask"
+main = "src/index.ts"
+account_id = "ab63e70bd4be38c7b7e22b3e24a244c8"  # not a secret; lets CI deploy with an API token
+compatibility_date = "2026-12-01"
+
+[vars]
+CONTEXT_URL = "https://azzammasood.github.io/keystone-site/data/ask/context.json"
+ALLOWED_ORIGINS = "https://azzammasood.github.io"
+# Caps. One question costs about 4K tokens (a plan, maybe a retry, a narration). The Groq
+# account is shared with the daily publish and with Roshni (200K tokens a day per model, three
+# models), so the site's share stays small.
+VISITOR_PER_MINUTE = "3"
+VISITOR_PER_DAY = "10"
+SITE_PER_MINUTE = "6"
+SITE_PER_DAY = "60"
+SITE_TOKENS_PER_DAY = "200000"
+
+[[durable_objects.bindings]]
+name = "QUOTA"
+class_name = "QuotaDO"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["QuotaDO"]
+
+[observability]
+enabled = true

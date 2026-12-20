@@ -7,7 +7,7 @@
 //   node scripts/fetch-data.mjs --from DIR [--strict] # from a local export folder (fixtures, dev)
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
-import { checkEntry, makeValidator } from "./exports.mjs";
+import { checkEntry, makeValidator, sha256 } from "./exports.mjs";
 
 const REPO = "azzammasood/keystone-pipeline";
 const RELEASE = `https://github.com/${REPO}/releases/download/site-data/`;
@@ -74,5 +74,31 @@ async function main(indexBuf) {
     writeFileSync(join(OUT, entry.path), buf);
   }
   console.log(`fetch-data: ${index.rows.length - rejected} of ${index.rows.length} exports accepted`);
+  await askData();
   done(strict && rejected ? 1 : 0);
+}
+
+// Ask the radar (ADR-107): the browser loads the ask context and the query pack's Parquet files
+// from this site. Each table file must match the SHA-256 the context names; anything missing or
+// different leaves public/data/ask/ empty, and the page says free-text questions are off.
+async function askData() {
+  const dir = "public/data/ask";
+  rmSync(dir, { recursive: true, force: true });
+  if (!report.files["ask_context.json"]?.ok) return (report.ask = "ask_context.json not accepted");
+  const ctx = JSON.parse(readFileSync(join(OUT, "ask_context.json"), "utf8")).rows[0];
+  const files = {};
+  for (const [name, t] of Object.entries(ctx.tables)) {
+    const buf = await get(from ? `querypack/${t.file}` : `querypack__${t.file}`);
+    if (!buf || sha256(buf) !== t.sha256) {
+      report.ask = `${t.file}: ${buf ? "SHA-256 differs from the ask context" : "missing"}`;
+      console.warn(`fetch-data: ask data off: ${report.ask}`);
+      return;
+    }
+    files[name] = buf;
+  }
+  mkdirSync(dir, { recursive: true });
+  for (const [name, buf] of Object.entries(files)) writeFileSync(join(dir, ctx.tables[name].file), buf);
+  writeFileSync(join(dir, "context.json"), JSON.stringify(ctx));
+  report.ask = `ok: ${Object.keys(files).length} tables`;
+  console.log(`fetch-data: ask data ${report.ask}`);
 }

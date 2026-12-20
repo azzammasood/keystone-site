@@ -1,0 +1,67 @@
+# Deploy the ask Worker (worker/, ADR-107) to Cloudflare, from Actions only. Secrets in this repo:
+# CLOUDFLARE_API_TOKEN ("Edit Cloudflare Workers"), GROQ_API_KEY and OPENROUTER_API_KEY (the same
+# free keys the pipeline uses), TURNSTILE_SECRET_KEY. Each is copied into the Worker on every
+# deploy, so a rotated key needs only `gh secret set` and a re-run. VISITOR_SALT is created once
+# in Cloudflare and kept.
+name: worker-deploy
+
+on:
+  push:
+    branches: [main]
+    paths: ["worker/**", "src/lib/ask/rules/**", "fixtures/ask_parity.json", ".github/workflows/worker-deploy.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-deploy
+  cancel-in-progress: false
+
+env:
+  WORKER_URL: https://keystone-ask.ahmaduzzammasood.workers.dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: worker
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: worker/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Deploy
+        run: npx wrangler deploy
+      - name: Copy the model keys and the Turnstile secret into the Worker
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET_KEY }}
+        run: |
+          for name in GROQ_API_KEY OPENROUTER_API_KEY TURNSTILE_SECRET; do
+            value="${!name}"
+            if [ -z "$value" ]; then echo "::warning::no $name secret in this repository"; continue; fi
+            printf '%s' "$value" | npx wrangler secret put "$name"
+          done
+      - name: Visitor salt (created once, never printed)
+        run: |
+          if npx wrangler secret list | grep -q '"VISITOR_SALT"'; then echo "VISITOR_SALT kept"; exit 0; fi
+          openssl rand -hex 32 | npx wrangler secret put VISITOR_SALT
+      - name: Smoke test the live Worker (no question is asked, so no quota is spent)
+        working-directory: .
+        run: |
+          set -eu
+          code=$(curl -s -o /dev/null -w '%{http_code}' "$WORKER_URL/v1/quota")
+          test "$code" = 403 || { echo "no-origin request returned $code, expected 403"; exit 1; }
+          code=$(curl -s -o /dev/null -w '%{http_code}' -H "Origin: https://azzammasood.github.io" "$WORKER_URL/v1/quota")
+          test "$code" = 200 || { echo "site origin returned $code, expected 200"; exit 1; }

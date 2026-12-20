@@ -24,6 +24,22 @@ Static Next.js, React, TypeScript and Tailwind, exported for GitHub Pages. Engli
 `fixtures/site-data/` is a snapshot of real exports (generated 2026-10-23). It is used for CI and
 local development only; the deployed site always uses the live release.
 
+## Ask the radar (free text)
+
+`/ask` takes a visitor's own question (pipeline ADR-107, the Roshni pattern):
+
+- **Worker** (`worker/`, Cloudflare free plan): holds the model keys, Turnstile, the per-visitor
+  and site-wide caps (a Durable Object) and the router; asks the free planner and narrator. It
+  never runs SQL. Deployed by `worker-deploy.yml`.
+- **Browser**: runs the planner's SQL in DuckDB-WASM over the query pack (served from this site,
+  external access off), with the same SQL guard as the pipeline, checks filter values that do not
+  exist, and fills every number in the answer from the result rows.
+- **One source of truth**: prompts, the semantic layer, guard rules and every pattern come from the
+  pipeline's `ask_context.json`; `src/lib/ask/rules/` holds logic only, shared by the browser and
+  the Worker. `fixtures/ask_parity.json` (synced from the pipeline) pins every router, guard and
+  narration verdict to the Python; `tests/unit/ask-engine.test.ts` replays the guard cases through
+  DuckDB-WASM itself when the live pack is present.
+
 ## Commands
 
 ```bash
