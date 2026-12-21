@@ -44,6 +44,24 @@ export type Answer = {
   attempts: Attempt[];
 };
 
+/** The Worker's cap reasons (worker/src/quota.ts) in words; the free model quota is shared. */
+export function cappedText(reason: string | undefined, retryAfterS: number | undefined): string {
+  const wait = retryAfterS === undefined ? "" : retryAfterS < 120 ? ` in ${Math.max(1, Math.round(retryAfterS))} seconds` : ` in about ${Math.ceil(retryAfterS / 3600)} hours`;
+  switch (reason) {
+    case "visitor_minute":
+      return `That is the most questions one visitor can ask in a minute; ask again${wait}.`;
+    case "visitor_day":
+      return `You have asked today's questions; ask again${wait} (the count resets at midnight UTC).`;
+    case "site_minute":
+      return `Many people are asking right now; ask again${wait}.`;
+    case "site_day":
+    case "site_tokens":
+      return `The site has used today's free questions; ask again${wait} (midnight UTC). The example answers below still work.`;
+    default:
+      return "Ask the radar is busy right now; please ask again later.";
+  }
+}
+
 const now = () => (typeof performance !== "undefined" ? performance.now() : Date.now());
 
 export async function askQuestion(
@@ -77,6 +95,7 @@ export async function askQuestion(
   trace.push({ step: "router", outcome: reply.status, detail: reply.rule ?? "" });
   if (reply.status === "blocked") return done({ status: "block", text: reply.reason ?? "The question was not run." });
   if (reply.status === "refused") return done({ status: "refuse", text: reply.reason ?? "", remaining });
+  if (reply.status === "capped") return done({ status: "unavailable", text: cappedText(reply.reason, reply.retry_after_s), remaining });
   if (reply.status !== "planned" && reply.status !== "template")
     return done({ status: "unavailable", text: reply.reason ?? "Ask the radar is unavailable right now.", remaining });
 

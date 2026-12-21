@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import parity from "../../fixtures/ask_parity.json";
 import type { Db } from "../../src/lib/ask/engine";
 import type { AskContext } from "../../src/lib/ask/rules/context";
-import { type Api, type PlanReply, askQuestion } from "../../src/lib/ask/session";
+import { type Api, type PlanReply, askQuestion, cappedText } from "../../src/lib/ask/session";
 
 const P = parity as unknown as { context: AskContext; guard: { sql: string; ast: string; ok: boolean }[] };
 const ctx = P.context;
@@ -71,6 +71,13 @@ describe("askQuestion", () => {
     expect(checks).toBe(0);
     await askQuestion("q", api([{ status: "challenge" }, planned(GOOD)]), open(db([["a", 1.5]])), turn);
     expect(checks).toBe(1);
+  });
+
+  test("a cap reads as a sentence with the wait, never as its code", async () => {
+    const a = await askQuestion("q", api([{ status: "capped", reason: "visitor_minute", retry_after_s: 42 }]), open(db([])), noTurnstile);
+    expect(a.text).toBe("That is the most questions one visitor can ask in a minute; ask again in 42 seconds.");
+    expect(cappedText("site_tokens", 7200)).toContain("in about 2 hours");
+    expect(cappedText(undefined, undefined)).not.toContain("_");
   });
 
   test("no rows is answered by code", async () => {
