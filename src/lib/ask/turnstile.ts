@@ -41,28 +41,50 @@ export const warmTurnstile = () => {
   if (SITE_KEY) void load().catch(() => {});
 };
 
-/** A fresh single-use token; null when Turnstile is off. Rejects when the check cannot run. */
+// The widget's callbacks can fire before turnstileToken starts waiting (a token from a quick
+// check), and an error can be followed by Turnstile's own retry that then succeeds; so a token is
+// kept when it arrives, errors only record their code, and only the time limit gives up.
+let latest: string | null = null;
+let lastError = "";
+
+/** A fresh single-use token; null when Turnstile is off. Rejects when no token came in time. */
 export async function turnstileToken(el: HTMLElement): Promise<string | null> {
   if (!SITE_KEY) return null;
   const api = await load();
+  latest = null;
+  lastError = "";
   if (!widget || widget.el !== el) {
     const id = api.render(el, {
       sitekey: SITE_KEY,
       appearance: "interaction-only",
       execution: "execute",
       language: "en",
-      callback: (t: string) => pending?.(t),
-      "error-callback": () => pending?.(null),
-      "expired-callback": () => pending?.(null),
+      callback: (t: string) => {
+        latest = t;
+        pending?.(t);
+      },
+      "error-callback": (code: unknown) => {
+        lastError = String(code ?? "");
+      },
+      "expired-callback": () => {
+        latest = null;
+      },
     });
     widget = { id, el };
   } else api.reset(widget.id);
-  const token = await new Promise<string | null>((resolve) => {
-    pending = resolve;
-    api.execute(widget!.id);
-    window.setTimeout(() => resolve(null), 60_000);
-  });
+  const token =
+    latest ??
+    (await new Promise<string | null>((resolve) => {
+      pending = resolve;
+      try {
+        api.execute(widget!.id);
+      } catch {
+        // already running (rendering can start it): the callback still delivers the token
+      }
+      window.setTimeout(() => resolve(latest), 60_000);
+    }));
   pending = null;
-  if (!token) throw new Error("turnstile");
+  latest = null;
+  if (!token) throw new Error(`the browser check did not finish${lastError ? ` (Turnstile error ${lastError})` : ""}; please ask again`);
   return token;
 }
