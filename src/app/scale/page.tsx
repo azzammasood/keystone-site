@@ -24,7 +24,7 @@ export default function Scale() {
     <Page
       eyebrow="scale"
       title="The same rollup on three engines"
-      lede="Measured runs of the one rollup, written once in portable SQL, on DuckDB, Spark and Flink at growing input sizes. Each run is listed; nothing is averaged away."
+      lede="The same rollup, written once in portable SQL, on DuckDB, Spark and Flink at growing sizes. Every run is listed."
     >
       {r.ok ? (
         <>

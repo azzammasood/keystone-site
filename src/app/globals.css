@@ -45,6 +45,8 @@
   --font-display: var(--font-syne), sans-serif;
   --font-mono: var(--font-space-mono), monospace;
 }
+/* Paragraphs read in the system's own sans (no download); data, labels and tables stay mono. */
+:root { --font-read: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
 
 html { scroll-behavior: smooth; }
 /* Theme switch (components/Nav): colours crossfade while html has .theming (about 350 ms). */
@@ -68,15 +70,10 @@ code { font-size: .92em; color: var(--mute); }
   position: fixed; inset: 0; z-index: 0; pointer-events: none;
   background: linear-gradient(180deg, var(--bg) 0%, color-mix(in srgb, var(--bg2) 55%, var(--bg)) 100%);
 }
-/* page arrival (app/template.tsx): a scan line passes down the screen and reveals the page behind
-   it. `backwards` only, so clip-path is released when it ends and fixed layers are never clipped. */
-.js .sweep { animation: sweep .65s cubic-bezier(.3, .6, .2, 1) backwards; }
-@keyframes sweep {
-  from { clip-path: inset(0 0 100% 0); opacity: .5; }
-  to { clip-path: inset(0 0 calc(100% - 100vh) 0); opacity: 1; }
-}
+/* page arrival (app/template.tsx): a scan line passes down the screen. Decoration only: the page
+   is visible at once (owner review 2026-12-24: hiding it behind the sweep read as a blank page). */
 .scanline { position: fixed; left: 0; right: 0; top: 0; height: 1px; z-index: 5; pointer-events: none; opacity: 0; background: var(--accent); box-shadow: 0 0 14px var(--accent), 0 0 2px var(--accent); }
-.js .scanline { animation: scan .65s cubic-bezier(.3, .6, .2, 1); }
+.js .scanline { animation: scan .5s cubic-bezier(.3, .6, .2, 1); }
 @keyframes scan { 0% { opacity: .9; transform: translateY(0); } 85% { opacity: .7; } 100% { opacity: 0; transform: translateY(100vh); } }
 /* landing: two sonar pings from the seabed as the title surfaces (design: sonar-site.html) */
 .ping { position: fixed; left: 50%; top: 58%; z-index: 1; width: 20px; height: 20px; margin: -10px; border-radius: 50%; border: 1px solid var(--accent); pointer-events: none; opacity: 0; }
@@ -97,7 +94,7 @@ code { font-size: .92em; color: var(--mute); }
   border-bottom: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
 }
 .nav .logo { font: 800 15px var(--font-syne), sans-serif; letter-spacing: .2em; margin-right: auto; text-decoration: none; }
-.nav a { font-size: 12px; text-decoration: none; }
+.nav a { font-size: 13px; text-decoration: none; }
 .nav .links { display: contents; }
 .nav a[aria-current="page"] { color: var(--accent); }
 .nav .menu { display: none; }
@@ -136,7 +133,8 @@ h1.title { container-type: inline-size; }
 h1.title data[style] { font-size: min(1em, calc(100cqi / (var(--seg) * 1.03))); }
 h3 { font: 800 18px/1.25 var(--font-syne), sans-serif; margin: 40px 0 12px; text-transform: uppercase; letter-spacing: .02em; }
 .lede { max-width: 640px; margin: 18px 0 0; }
-.sub { color: var(--mute); font-size: 13px; margin: 0; }
+.lede, .tag, .prose, details > p { font-family: var(--font-read); font-size: 16px; line-height: 1.6; }
+.sub { color: var(--mute); font-size: 14px; margin: 0; }
 
 .chip {
   display: inline-flex; align-items: center; gap: 8px; font-size: 12px; border: 1px solid var(--warn);
@@ -148,11 +146,11 @@ h3 { font: 800 18px/1.25 var(--font-syne), sans-serif; margin: 40px 0 12px; text
 
 .status {
   display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; margin: 22px 0 0; max-width: 760px;
-  padding: 10px 14px; border: 1px solid var(--warn); border-radius: 6px; font-size: 13px;
+  padding: 10px 14px; border: 1px solid var(--warn); border-radius: 6px; font-size: 14px;
   background: color-mix(in srgb, var(--warn) 8%, transparent);
 }
 .status .state { color: var(--warn); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
-.source { margin-top: 26px; font-size: 12px; color: var(--mute); }
+.source { margin-top: 26px; font-size: 13px; color: var(--mute); }
 
 .cue { position: absolute; left: 48px; bottom: 34px; font-size: 11px; color: var(--mute); letter-spacing: .14em; text-transform: uppercase; }
 .cue i { display: block; width: 1px; height: 38px; background: linear-gradient(var(--accent), transparent); margin: 10px 0 0 4px; }
@@ -166,8 +164,8 @@ h3 { font: 800 18px/1.25 var(--font-syne), sans-serif; margin: 40px 0 12px; text
 .ghost .hd { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; }
 .sk { height: 8px; border-radius: 4px; background: var(--skel); }
 
-details { margin-top: 22px; max-width: 760px; font-size: 13px; }
-summary { cursor: pointer; color: var(--accent); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+details { margin-top: 22px; max-width: 760px; font-size: 14px; }
+summary { cursor: pointer; color: var(--accent); font-size: 13px; letter-spacing: .08em; text-transform: uppercase; }
 details > p { margin: 10px 0 4px; }
 
 .gauges { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 40px; margin: 34px 0 26px; max-width: 1080px; }
@@ -175,26 +173,25 @@ details > p { margin: 10px 0 4px; }
 .g .v { white-space: nowrap; font: 800 clamp(24px, 2.8vw, 40px)/1.15 var(--font-syne), sans-serif; color: var(--accent); margin: 8px 0 6px; }
 .g .v small { font-size: .42em; letter-spacing: .04em; }
 .g .v data { white-space: nowrap; }
-.g .s { font-size: 12px; color: var(--mute); }
+.g .s { font-size: 13px; color: var(--mute); }
 .g.bad .v { color: var(--warn); }
 .g .bar { height: 3px; background: var(--line); margin-top: 10px; position: relative; overflow: hidden; border-radius: 2px; }
 .g .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--warn); width: 100%; }
 .g .bar em { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--accent); }
-.line { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 12px; color: var(--mute); padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); max-width: 1080px; }
+.line { display: flex; flex-wrap: wrap; gap: 8px 26px; font-size: 13px; color: var(--mute); padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); max-width: 1080px; }
 .line b { color: var(--fg); }
 .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12px; }
 .pills .on { border: 1px solid var(--accent); border-radius: 999px; padding: 3px 11px; }
 .pills .off { border: 1px solid var(--line); border-radius: 999px; padding: 2px 9px; color: var(--mute); }
 
-.reveal { transition: opacity .8s ease, transform .8s ease; }
-.js .reveal { opacity: 0; transform: translateY(24px); }
-.js .in .reveal { opacity: 1; transform: none; }
+/* Home sections were hidden until scrolled into view; they now show at once (owner review). */
+.reveal { opacity: 1; }
 
 /* tables: real headers, mono numerals, scroll inside their own box on small screens */
 .tbl { overflow-x: auto; margin-top: 18px; max-width: 100%; }
-table { border-collapse: collapse; width: 100%; font-size: 13px; }
-th, td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); font-weight: 400; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { text-align: left; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); font-weight: 400; }
 td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pager-rows { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 18px; font-size: 13px; }
 .pager-rows .pages { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -228,6 +225,8 @@ th.group { padding-top: 22px; color: var(--fg); letter-spacing: .08em; }
 table.radar .r-pkg { max-width: 300px; overflow-wrap: break-word; }
 table.radar .r-pkg .more, table.radar .r-sig { color: var(--mute); }
 table.radar .r-repo { overflow-wrap: break-word; }
+/* One signal per line, in words (members added), never split inside a name. */
+table.radar .r-sig data.sig { display: block; white-space: nowrap; }
 /* table.radar: below 900px each row is a card: rank and repository, packages, the four scores
    (labelled), then the top signals or the reason it is not scored. */
 @media (max-width: 900px) {
@@ -245,11 +244,13 @@ table.radar .r-repo { overflow-wrap: break-word; }
   table.radar .r-sig { grid-area: sig; color: var(--mute); font-size: 12px; overflow-wrap: break-word; }
   table.radar caption { display: block; }
 }
-caption { text-align: left; font-size: 12px; color: var(--mute); padding-bottom: 8px; }
+caption { text-align: left; font-size: 13px; color: var(--mute); padding-bottom: 8px; }
 
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px; margin-top: 22px; }
 .card { border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; background: var(--glass); }
 .card h3 { margin: 0 0 8px; font-size: 16px; }
+/* A question reads as a sentence, not a display heading. */
+.card h3.q { font: 600 17px/1.4 var(--font-read); text-transform: none; letter-spacing: 0; }
 
 .layers { display: grid; grid-template-columns: repeat(6, minmax(150px, 1fr)); gap: 14px; margin-top: 22px; overflow-x: auto; }
 .layers ol { list-style: none; margin: 0; padding: 0; font-size: 12px; }
@@ -344,7 +345,6 @@ footer.site a:hover { text-decoration-thickness: 2px; }
   .flow.moving { animation: none; }
   .ping, .scanline { display: none; }
   html.theming, html.theming * { transition: none !important; }
-  .js .sweep { animation: none; }
 }
 
 /* tech stack (app/stack): architecture diagram, then tool cards with Simple Icons logos */
@@ -385,3 +385,11 @@ footer.site a:hover { text-decoration-thickness: 2px; }
 .askbox button[type="submit"] { font: inherit; color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 6px; padding: 8px 14px; cursor: pointer; }
 .askbox button[disabled] { opacity: .5; cursor: default; }
 .askbox .linkish { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; text-align: left; }
+
+/* Home: the animated sea stays behind the landing; data sections sit on a calm panel so its lines
+   never cross the figures (owner review 2026-12-24). */
+section.dive .tbl, section.dive .gauges, section.dive .line, section.dive .lifetime, section.dive details {
+  position: relative; background: color-mix(in srgb, var(--bg) 86%, transparent); border-radius: 8px;
+}
+section.dive .tbl { padding: 6px 14px; }
+section.dive details { padding: 10px 14px; }

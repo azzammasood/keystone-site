@@ -88,10 +88,9 @@ export function RadarTable({ env, start = 0, limit }: { env: Envelope<RadarRow>;
                     <V src={F} at={`${at}/unscored_reason`} value={r.unscored_reason} className="sub" />
                   ) : r.top_signals
                     .filter((s) => s.available)
-                    .map((s, j) => (
-                      <V key={s.name} src={F} at={`${at}/top_signals/${r.top_signals.indexOf(s)}/name`} value={s.name} title={s.reason}>
-                        {j ? " · " : ""}
-                        {breakable(s.name)}
+                    .map((s) => (
+                      <V key={s.name} src={F} at={`${at}/top_signals/${r.top_signals.indexOf(s)}/name`} value={s.name} title={s.reason} className="sig">
+                        {s.name.replaceAll("_", " ")}
                       </V>
                     ))}
                 </td>

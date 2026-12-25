@@ -15,10 +15,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#02060d", width: "device-width", initialScale: 1 };
 
-// Applied before paint: the saved mode, the `js` class that enables reveal motion, and on the home
-// page the `intro` class that covers the landing until the intro (components/home/Intro) mounts.
+// Applied before paint: the saved mode, the `js` class that enables motion, and on the home page
+// the `intro` class that covers the landing until the intro (components/home/Intro) mounts. The
+// intro plays on a browser's first visit only (localStorage), not once per session.
 const base = JSON.stringify(process.env.NEXT_PUBLIC_BASE_PATH ?? "");
-const boot = `(function(d){d.classList.add("js");try{var m=localStorage.getItem("keystone-mode");if(m)d.dataset.mode=m;var p=location.pathname;if((p===${base}+"/"||p===${base})&&!sessionStorage.getItem("keystone-intro-seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("intro")}catch(e){}})(document.documentElement)`;
+const boot = `(function(d){d.classList.add("js");try{var m=localStorage.getItem("keystone-mode");if(m)d.dataset.mode=m;var p=location.pathname;if((p===${base}+"/"||p===${base})&&!localStorage.getItem("keystone-intro-seen")&&!matchMedia("(prefers-reduced-motion: reduce)").matches)d.classList.add("intro")}catch(e){}})(document.documentElement)`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
@@ -36,6 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="site">
           {/* Only pages the top nav does not already link (components/Nav). */}
           <nav aria-label="More pages">
+            <Link href="/lineage/">Lineage</Link>
+            <Link href="/health/">AI health</Link>
             <Link href="/catalog/">Catalog</Link>
             <Link href="/scale/">Scale</Link>
             <Link href="/briefs/">Weekly briefs</Link>

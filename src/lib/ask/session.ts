@@ -69,6 +69,7 @@ export async function askQuestion(
   api: Api,
   open: () => Promise<{ db: Db; ctx: AskContext }>,
   turnstile: () => Promise<string | null>,
+  onStep: (step: string) => void = () => {},
 ): Promise<Answer> {
   const trace: TraceStep[] = [];
   const attempts: Attempt[] = [];
@@ -88,8 +89,14 @@ export async function askQuestion(
   // router's answers (refusals, blocks, template queries) cost nothing and need none; only when
   // the Worker asks for the check does the widget run.
   const opening = open();
+  let engineReady = false;
+  void opening.then(() => (engineReady = true), () => {});
+  onStep("Reading your question…");
   let reply = await api.ask(question, null);
-  if (reply.status === "challenge") reply = await api.ask(question, await turnstile());
+  if (reply.status === "challenge") {
+    onStep("Checking that you are not a bot…");
+    reply = await api.ask(question, await turnstile());
+  }
   attempts.push(...(reply.attempts ?? []));
   const remaining = reply.remaining ?? null;
   trace.push({ step: "router", outcome: reply.status, detail: reply.rule ?? "" });
@@ -99,7 +106,9 @@ export async function askQuestion(
   if (reply.status !== "planned" && reply.status !== "template")
     return done({ status: "unavailable", text: reply.reason ?? "Ask the radar is unavailable right now.", remaining });
 
+  if (!engineReady) onStep("Loading the query engine (first question only, about a minute on a slow line)…");
   const { db, ctx } = await opening;
+  onStep("Running the query in your browser…");
   const template = reply.status === "template";
   let result: Result | null = null;
   let sql = "";
@@ -144,6 +153,7 @@ export async function askQuestion(
   else {
     body = "";
     if (!template && reply.ticket) {
+      onStep("Writing the answer…");
       const n = await api.narrate(reply.ticket, result.columns, result.rows.slice(0, ctx.narrate_rows), result.rows.length);
       attempts.push(...(n.attempts ?? []));
       if (n.status === "narrated" && n.text) {

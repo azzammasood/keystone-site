@@ -63,7 +63,7 @@ export function RadarView({ n }: { n: number }) {
     <Page
       eyebrow="radar"
       title="Repositories under strain"
-      lede="Repositories that many packages depend on, ranked by signs of strain in their public activity. Each score is a signal to look closer, never a prediction."
+      lede="Repositories many packages depend on, ranked by signs of strain. A signal to look closer, never a prediction."
     >
       {r.ok ? (
         <>

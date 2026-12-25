@@ -18,7 +18,7 @@ export function Sea({ bed, hours, life }: { bed: Bed; hours: number; life?: Intr
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let seen = false;
     try {
-      seen = sessionStorage.getItem(INTRO_SEEN) === "1";
+      seen = localStorage.getItem(INTRO_SEEN) === "1";
     } catch {}
     if (document.documentElement.classList.contains("intro") && !seen && !reduced && hours > 0) {
       setIntro(true); // eslint-disable-line react-hooks/set-state-in-effect

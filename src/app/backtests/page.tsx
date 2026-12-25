@@ -15,7 +15,7 @@ export default function Backtests() {
     <Page
       eyebrow="backtests"
       title="Would the signals have shown it?"
-      lede="Past supply-chain incidents, scored with only the data that existed before each one. A check of the method, not a claim that any incident was foreseeable."
+      lede="Past incidents, scored with only the data from before each one. A test of the method, not a claim that they were foreseeable."
     >
       <p className="sub">
         More incidents, sorted by type from OSV advisories: the <Link href="/atlas/">Incident Atlas</Link>.
