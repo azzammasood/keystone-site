@@ -29,7 +29,7 @@ export default function Pipeline() {
     <Page
       eyebrow="pipeline live"
       title="Pipeline Live"
-      lede="What the pipeline read, how fresh it is, what it checked and what it cost: the history backfill's lifetime totals, then the daily ingest."
+      lede="What the pipeline read, how fresh it is, what it checked and what it cost."
     >
       {m.lifetime ? (
         <>

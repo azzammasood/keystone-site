@@ -23,7 +23,7 @@ export default function Ask() {
     <Page
       eyebrow="ask the radar"
       title="Questions, answered by query"
-      lede="A free language model turns a question into one SQL query over the published tables; code checks the query (read-only, allowed tables and columns, a row cap) and fills every number in the answer from the result. Your question runs in your own browser over the published tables. The example questions further down are asked again every day, and a model answer is shown there only when its rows match a hand-written reference query."
+      lede="Ask in plain words. A free model writes one SQL query, code checks it, and your browser runs it over the published tables. Every number comes from the result."
     >
       <AskBox />
       <h3 style={{ marginTop: 30 }}>Example questions, answered every day</h3>
@@ -34,7 +34,7 @@ export default function Ask() {
             const at = `/rows/${i}`;
             return (
               <article key={q.id} className="card" style={{ marginTop: 22 }}>
-                <h3>
+                <h3 className="q">
                   <V src={F} at={`${at}/question`} value={q.question} />
                 </h3>
                 <p>

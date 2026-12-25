@@ -26,7 +26,7 @@ export default function Atlas() {
     <Page
       eyebrow="incident atlas"
       title="What kind of incident was it?"
-      lede="OSV advisories sorted into incident types. Two free language models from different vendors each pick a type and quote the advisory as evidence; a label is kept only when both agree and code finds the quote in the advisory word for word. Otherwise the advisory stays unlabelled. The repository-level types feed the second version of the backtest."
+      lede="OSV advisories sorted by incident type. Two free models from different vendors must agree, and the evidence they quote must appear in the advisory word for word; otherwise it stays unlabelled."
     >
       {r.ok ? (
         <>

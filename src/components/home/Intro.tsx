@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 
 // The reader-paced intro: GH Archive hours (one tile per real hour loaded, or per N hours once
 // there are many) -> the packages and vulnerabilities layers -> the tiles stand up as an arch whose
-// keystone glows -> the landing. Shown once per browser session; skipped for reduced motion.
+// keystone glows -> the landing. Shown on a browser's first visit only; skipped for reduced motion.
 const MAX_TILES = 240;
 const COLS = 19;
 export const INTRO_SEEN = "keystone-intro-seen";
@@ -63,7 +63,7 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
     if (done) return;
     setDone(true);
     try {
-      sessionStorage.setItem(INTRO_SEEN, "1");
+      localStorage.setItem(INTRO_SEEN, "1");
     } catch {}
     document.documentElement.classList.remove("intro");
     document.body.classList.add("landed");

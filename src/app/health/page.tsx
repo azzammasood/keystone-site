@@ -19,13 +19,12 @@ export default function Health() {
     <Page
       eyebrow="language-model features"
       title="AI health"
-      lede="Keystone uses free language models only where code cannot do the job, and never lets one decide: the model proposes, code checks. This page shows how well those features score against hand-written golden sets, and which models actually answered."
+      lede="How the language-model features score against hand-written test questions, and which free models answered. The model proposes; code checks."
     >
       <h3>Golden-set scores</h3>
       <p className="sub">
-        Pooled over the last seven days of eval runs, with a{" "}
-        <Static why="method">95%</Static> Wilson interval and a by-question bootstrap interval.
-        A suite is below its floor only when its whole interval is under it.
+        The last seven days, with <Static why="method">95%</Static> intervals. A suite fails its
+        floor only when the whole interval is below it.
       </p>
       {ev.ok ? (
         <>
@@ -101,8 +100,8 @@ export default function Health() {
 
       <h3>Features that answered</h3>
       <p className="sub">
-        From the call ledger: every attempt is recorded (model, outcome, tokens), never the prompt or
-        the answer. Attempts include rate-limited calls that moved on to the next free model.
+        From the call log, which never keeps the prompt or the answer. Attempts include rate-limited
+        calls that moved on to the next model.
       </p>
       {m.ok && m.data.ai?.length ? (
         <>

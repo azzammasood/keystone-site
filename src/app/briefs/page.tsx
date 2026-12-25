@@ -13,7 +13,7 @@ export default function Briefs() {
     <Page
       eyebrow="weekly briefs"
       title="The week in signals"
-      lede="A short summary written by a language model from the week's exports. Every number in it is checked against those exports before it is published; a brief that fails the check is not shown."
+      lede="A weekly summary written by a free model. Every number is checked against the exports; a brief that fails the check is not shown."
     >
       {r.ok ? (
         <>

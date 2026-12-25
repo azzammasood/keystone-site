@@ -49,10 +49,9 @@ export default function Home() {
           {words("under strain")}
         </h1>
         <p className="tag later">
-          A keystone holds an arch together. In open source, it is the project thousands of packages
-          quietly depend on. Keystone reads GitHub&apos;s public event archive (GH Archive), links repositories to their
-          packages and known vulnerabilities, and shows where those projects show signs of strain.
-          Signals, never predictions.
+          In open source, a keystone is the project thousands of packages depend on. Keystone links
+          GitHub&apos;s public activity to packages and known vulnerabilities, and shows where those
+          projects show signs of strain. Signals, never predictions.
         </p>
         {radar.ok && radar.data.status && radar.data.status.state !== "ok" ? (
           <p className="later" style={{ marginTop: 20 }}>

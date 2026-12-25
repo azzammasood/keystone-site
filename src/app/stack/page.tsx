@@ -38,7 +38,7 @@ export default function Stack() {
     <Page
       eyebrow="tech stack"
       title="What runs, and what it proved"
-      lede="Every tool here ran, with the evidence. Production tools run on every scheduled job; showcase tools ran locally or once, to show the same pipeline on a full streaming and lakehouse stack."
+      lede="Every tool here ran, with evidence. Production tools run on every scheduled job; showcase tools ran once on a full streaming and lakehouse stack."
     >
       <Architecture />
 

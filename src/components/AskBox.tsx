@@ -29,6 +29,7 @@ export function AskBox() {
   const [busy, setBusy] = useState(false);
   const [a, setA] = useState<Answer | null>(null);
   const [voted, setVoted] = useState(false);
+  const [step, setStep] = useState("");
   const widget = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -42,7 +43,7 @@ export function AskBox() {
     setA(null);
     setVoted(false);
     try {
-      setA(await askQuestion(question, workerApi, openDb, () => turnstileToken(widget.current!)));
+      setA(await askQuestion(question, workerApi, openDb, () => turnstileToken(widget.current!), setStep));
     } catch (e) {
       setA({
         status: "unavailable",
@@ -58,6 +59,7 @@ export function AskBox() {
       });
     } finally {
       setBusy(false);
+      setStep("");
     }
   }
 
@@ -110,6 +112,11 @@ export function AskBox() {
       </form>
 
       <div aria-live="polite">
+        {busy && step ? (
+          <p className="sub" style={{ marginTop: 12 }}>
+            {step}
+          </p>
+        ) : null}
         {a ? (
           <div style={{ marginTop: 14 }}>
             <p>
