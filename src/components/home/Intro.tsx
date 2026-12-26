@@ -8,6 +8,13 @@ import { createPortal } from "react-dom";
 // keystone glows -> the landing. Shown on a browser's first visit only; skipped for reduced motion.
 const MAX_TILES = 240;
 const COLS = 19;
+// Room the 3D scene needs at full size (px); a smaller stage scales it down (--fit).
+const SCENE = { w: 600, h: 400 };
+// How long a step's motion runs (globals.css, #intro). Scrolling and held keys wait for it.
+const STEP_MS = 2000;
+const WHEEL_GAP_MS = 250;
+const EXIT_MS = 1100;
+const FADE_MS = 1000;
 export const INTRO_SEEN = "keystone-intro-seen";
 
 // `life`: the history backfill's lifetime totals (pipeline_metrics.json#/lifetime); the counter
@@ -23,6 +30,8 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
   const [gone, setGone] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
+  const busyUntil = useRef(0);
+  const lastWheel = useRef(-Infinity);
 
   useEffect(() => {
     const el = root.current;
@@ -57,6 +66,17 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
     return () => clearTimeout(id);
   }, [count]);
 
+  useEffect(() => {
+    const files = root.current?.querySelector<HTMLElement>(".files");
+    if (!files) return;
+    const fit = () =>
+      files.style.setProperty("--fit", Math.min(1, files.clientWidth / SCENE.w, files.clientHeight / SCENE.h).toFixed(3));
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(files);
+    return () => ro.disconnect();
+  }, []);
+
   const stage = (n: number) => (root.current as (HTMLDivElement & { stage?: (n: number) => void }) | null)?.stage?.(n);
 
   function land() {
@@ -68,13 +88,15 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
     document.documentElement.classList.remove("intro");
     document.body.classList.add("landed");
     window.dispatchEvent(new Event("keystone-landed"));
-    setTimeout(() => setGone(true), 500);
+    setTimeout(() => setGone(true), FADE_MS);
   }
 
-  // Each step takes about 0.6 s. A click during a step starts the next one at once (the CSS
-  // transitions retarget), and a click after "enter" lands straight away.
-  function advance() {
-    if (done) return;
+  // Each step takes about 2 s. A click during a step starts the next one at once (the CSS
+  // transitions retarget), and a click after "enter" lands straight away. A held key
+  // fires many events, so those (`repeats`) wait until the step has finished.
+  function advance(repeats = false) {
+    if (done || (repeats && performance.now() < busyUntil.current)) return;
+    busyUntil.current = performance.now() + STEP_MS;
     if (at < 3) {
       const n = at + 1;
       setAt(n);
@@ -84,14 +106,21 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
     if (at === 4) return land();
     stage(4);
     setAt(4);
-    setTimeout(land, 550);
+    setTimeout(land, EXIT_MS);
+  }
+
+  // One scroll gesture, with its momentum, is a run of wheel events: only its first one counts.
+  function onWheel(e: React.WheelEvent) {
+    const fresh = e.timeStamp - lastWheel.current > WHEEL_GAP_MS;
+    lastWheel.current = e.timeStamp;
+    if (fresh && e.deltaY > 0) advance(true);
   }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (["Enter", " ", "ArrowRight", "ArrowDown", "PageDown"].includes(e.key)) {
         e.preventDefault();
-        advance();
+        advance(e.repeat);
       } else if (e.key === "Escape") land();
     };
     if (!done) addEventListener("keydown", onKey);
@@ -108,46 +137,48 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
       aria-modal="true"
       aria-label="Introduction"
       className={`${at === 2 ? "s2" : ""} ${done ? "done" : ""}`}
-      onClick={advance}
-      onWheel={(e) => e.deltaY > 20 && advance()}
+      onClick={() => advance()}
+      onWheel={onWheel}
     >
-      <div className={`st ${at === 1 ? "on" : ""}`}>
-        <p>
-          GitHub&apos;s public activity is archived, <em>one file per hour</em>.
-        </p>
-        <small>
-          {life ? (
-            <>
-              <data value={life.events} data-src="pipeline_metrics.json#/lifetime/events">
-                {life.events.toLocaleString("en-US")}
-              </data>{" "}
-              events across{" "}
-              <data value={life.days} data-src="pipeline_metrics.json#/lifetime/days">
-                {life.days.toLocaleString("en-US")}
-              </data>{" "}
-              days of history read so far
-            </>
-          ) : (
-            <>
-              <data value={hours} data-src="pipeline_metrics.json#/totals/date_range/source_hours">
-                {hours.toLocaleString("en-US")}
-              </data>{" "}
-              hours read so far
-            </>
-          )}
-          {per > 1 ? <span data-static="tile scale"> · one tile per {per} hours</span> : null}
-        </small>
-      </div>
-      <div className={`st ${at === 2 ? "on" : ""}`}>
-        <p>
-          Keystone links it to the <em>packages</em> you install and their known <em>vulnerabilities</em>.
-        </p>
-        <small>sources: GH Archive · ecosyste.ms · OSV</small>
-      </div>
-      <div className={`st ${at === 3 ? "on" : ""}`}>
-        <p>
-          And shows which projects everyone relies on show <em>signs of strain</em>.
-        </p>
+      <div className="words">
+        <div className={`st ${at === 1 ? "on" : ""}`}>
+          <p>
+            GitHub&apos;s public activity is archived, <em>one file per hour</em>.
+          </p>
+          <small>
+            {life ? (
+              <>
+                <data value={life.events} data-src="pipeline_metrics.json#/lifetime/events">
+                  {life.events.toLocaleString("en-US")}
+                </data>{" "}
+                events across{" "}
+                <data value={life.days} data-src="pipeline_metrics.json#/lifetime/days">
+                  {life.days.toLocaleString("en-US")}
+                </data>{" "}
+                days of history read so far
+              </>
+            ) : (
+              <>
+                <data value={hours} data-src="pipeline_metrics.json#/totals/date_range/source_hours">
+                  {hours.toLocaleString("en-US")}
+                </data>{" "}
+                hours read so far
+              </>
+            )}
+            {per > 1 ? <span data-static="tile scale"> · one tile per {per} hours</span> : null}
+          </small>
+        </div>
+        <div className={`st ${at === 2 ? "on" : ""}`}>
+          <p>
+            Keystone links it to the <em>packages</em> you install and their known <em>vulnerabilities</em>.
+          </p>
+          <small>sources: GH Archive · ecosyste.ms · OSV</small>
+        </div>
+        <div className={`st ${at === 3 ? "on" : ""}`}>
+          <p>
+            And shows which projects everyone relies on show <em>signs of strain</em>.
+          </p>
+        </div>
       </div>
       <div className="files" aria-hidden="true">
         <div className="world">

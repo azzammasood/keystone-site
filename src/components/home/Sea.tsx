@@ -93,8 +93,8 @@ export function Sea({ bed, hours, life }: { bed: Bed; hours: number; life?: Intr
       if (!cv || !ctx) return;
       const t = (now - t0) / 1000, W = cv.width, Hh = cv.height;
       tilt += (target - tilt) * 0.05;
-      const rise = reduced ? 1 : ease(t / 1.2);
-      const scan = reduced ? -1 : ((t - 1) * 2.5) % (NZ + 10);
+      const rise = reduced ? 1 : ease(t / 2.4);
+      const scan = reduced ? -1 : ((t - 2) * 2.5) % (NZ + 10);
       const cam = 1.6 + tilt * 1.2 + sink * 1.4, horizon = Hh * (0.36 + tilt * 0.06 - sink * 0.25);
       const fade = 1 - Math.min(1, sink * 1.6) * 0.3;
       ctx.clearRect(0, 0, W, Hh);
