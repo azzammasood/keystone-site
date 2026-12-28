@@ -7,13 +7,17 @@ const F = "pipeline_metrics.json";
 // One bar per run, height = wall time (log scale so short runs stay visible), status in the
 // label and the pattern (not colour alone). The table below is the text alternative.
 export function RunChart({ runs }: { runs: Run[] }) {
-  const W = 760, H = 140, gap = 3;
+  const W = 760, H = 210, gap = 3;
   const max = Math.max(1, ...runs.map((r) => r.wall_seconds));
   const bw = runs.length ? Math.max(2, (W - gap * runs.length) / runs.length) : 0;
   const h = (s: number) => (Math.log10(1 + s) / Math.log10(1 + max)) * (H - 12);
   const failed = runs.filter((r) => r.status !== "ok").length;
   return (
-    <figure style={{ margin: "14px 0 0", maxWidth: W }}>
+    <figure className="panel">
+      <figcaption>
+        <b>Wall time per run</b>
+        <span>Oldest first, log scale. Solid: ok. Hatched: failed.</span>
+      </figcaption>
       <svg viewBox={`0 0 ${W} ${H}`} width="100%" data-static="tooltips repeat the traced table below" role="img" aria-label={`Wall time of ${runs.length} runs; ${failed} failed. Data in the table below.`}>
         <defs>
           <pattern id="hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
@@ -35,9 +39,6 @@ export function RunChart({ runs }: { runs: Run[] }) {
           </rect>
         ))}
       </svg>
-      <figcaption className="sub" style={{ marginTop: 6 }}>
-        Wall time per run, oldest first, log scale. Solid: ok. Hatched: failed.
-      </figcaption>
       <details>
         <summary>runs as a table</summary>
         <div className="tbl">

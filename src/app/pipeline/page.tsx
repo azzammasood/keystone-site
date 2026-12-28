@@ -3,6 +3,7 @@ import { Gauges, Lifetime } from "@/components/Gauges";
 import { Page } from "@/components/Page";
 import { RunChart } from "@/components/RunChart";
 import { SourceAt, Unavailable } from "@/components/Status";
+import { EventsPerDay, Quotas, StageTime, Windows } from "@/components/charts/pipeline";
 import { V } from "@/components/V";
 import * as data from "@/lib/data";
 import { day, full, plain, secs } from "@/lib/format";
@@ -34,7 +35,10 @@ export default function Pipeline() {
       {m.lifetime ? (
         <>
           <h3>History backfill, all windows</h3>
-          <Lifetime m={m} />
+          <Lifetime m={m} brief />
+          <div className="panels">
+            <Windows m={m} />
+          </div>
           <h3>Daily ingest</h3>
         </>
       ) : null}
@@ -83,23 +87,9 @@ export default function Pipeline() {
       </div>
 
       <h3>Run history</h3>
-      <RunChart runs={m.history.runs} />
-
-      <h3>Events per day</h3>
-      <div className="tbl">
-        <table>
-          <thead>
-            <tr><th scope="col">day (UTC)</th><th scope="col" className="n">events processed</th></tr>
-          </thead>
-          <tbody>
-            {m.history.daily_volume.map((d, i) => (
-              <tr key={d.date}>
-                <td><V src={F} at={`/history/daily_volume/${i}/date`} value={d.date} /></td>
-                <td className="n"><V src={F} at={`/history/daily_volume/${i}/events_processed`} value={d.events_processed}>{full(d.events_processed)}</V></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="panels">
+        <RunChart runs={m.history.runs} />
+        <EventsPerDay m={m} table />
       </div>
 
       {/* Checks passed and freshness are in the gauges above; this line appears only for problems. */}
@@ -119,24 +109,9 @@ export default function Pipeline() {
         <V src={F} at="/cost/usd" value={m.cost.usd}>${m.cost.usd.toFixed(2)}</V>:{" "}
         <V src={F} at="/cost/basis" value={m.cost.basis}>{plain(m.cost.basis)}</V>.
       </p>
-      <div className="tbl">
-        <table>
-          <thead>
-            <tr><th scope="col">quota</th><th scope="col" className="n">used</th></tr>
-          </thead>
-          <tbody>
-            {m.cost.free_quota.map((f, i) => (
-              <tr key={f.name}>
-                <td><V src={F} at={`/cost/free_quota/${i}/name`} value={f.name}>{plain(f.name)}</V></td>
-                <td className="n">
-                  <V src={F} at={`/cost/free_quota/${i}/used_pct`} value={f.used_pct}>
-                    {f.used_pct == null ? "not measured" : `${f.used_pct}%`}
-                  </V>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="panels">
+        <Quotas m={m} />
+        <StageTime m={m} />
       </div>
 
       {pb.probes?.length ? (

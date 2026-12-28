@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Page } from "@/components/Page";
+import { Scale } from "@/components/Scale";
 import { Static, V } from "@/components/V";
 import * as data from "@/lib/data";
 import { day } from "@/lib/format";
@@ -39,6 +40,7 @@ export default function Stack() {
       eyebrow="tech stack"
       title="What runs, and what it proved"
       lede="Every tool here ran, with evidence."
+      parts={[["tools", "Tools"], ["scale", "Engine comparison"]]}
     >
       <Architecture />
 
@@ -48,6 +50,7 @@ export default function Stack() {
         · <Static why="tool count">{production}</Static> production tools
       </p>
 
+      <div id="tools" className="layers2">
       {LAYERS.map((layer) => (
         <section key={layer.name} aria-labelledby={`layer-${layer.name}`}>
           <h3 id={`layer-${layer.name}`}>{layer.name}</h3>
@@ -97,6 +100,13 @@ export default function Stack() {
           </ul>
         </section>
       ))}
+      </div>
+
+      <section id="scale">
+        <h2 className="sec">The same rollup on three engines</h2>
+        <p className="lede">One rollup, written once in portable SQL, on DuckDB, Spark and Flink at growing sizes.</p>
+        <Scale />
+      </section>
 
       <p className="sub" style={{ marginTop: 32 }}>
         Logos: Simple Icons (<Static why="licence name">CC0</Static>); trademarks belong to their owners.

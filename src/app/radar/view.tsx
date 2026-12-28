@@ -1,8 +1,10 @@
 import Link from "next/link";
+import { Briefs } from "@/components/Briefs";
 import { Page } from "@/components/Page";
 import { RadarSkeleton, RadarTable } from "@/components/RadarTable";
 import { Source, Status, Unavailable } from "@/components/Status";
 import { Static, V, ptr } from "@/components/V";
+import { RiskSpread, StrongestSignal } from "@/components/charts/radar";
 import * as data from "@/lib/data";
 import { day } from "@/lib/format";
 
@@ -99,6 +101,12 @@ export function RadarView({ n }: { n: number }) {
               const at = { n, of, start, end, total: r.data.row_count, unscoredPage };
               return (
                 <>
+                  {n === 1 ? (
+                    <div className="panels">
+                      <RiskSpread env={r.data} />
+                      <StrongestSignal env={r.data} />
+                    </div>
+                  ) : null}
                   <Pager {...at} label="Radar pages" />
                   <RadarTable env={r.data} start={start} limit={PER} />
                   {of > 1 ? <Pager {...at} label="Radar pages, end of table" brief /> : null}
@@ -107,6 +115,7 @@ export function RadarView({ n }: { n: number }) {
             })()
           )}
           <Source file={F} env={r.data} />
+          {n === 1 ? <Briefs /> : null}
         </>
       ) : (
         <Unavailable r={r} />

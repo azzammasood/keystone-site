@@ -61,6 +61,7 @@ export function Explain({ file, at, x }: { file: string; at: string; x: Explanat
                   <td role="cell" className="n" data-label="points"><V src={file} at={`${p}/points`} value={d.points}>{fixed(d.points, 1)}</V></td>
                   <td role="cell" className="n" data-label="share">
                     <V src={file} at={`${p}/share`} value={d.share}>{d.share == null ? "none" : share(d.share)}</V>
+                    <span className="mini" aria-hidden="true"><i style={{ width: `${(d.share ?? 0) * 100}%` }} /></span>
                   </td>
                   <td role="cell" className="c-why">
                     {cf && cf.needed_sub != null ? (

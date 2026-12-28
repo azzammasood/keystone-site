@@ -1,20 +1,16 @@
-import type { Metadata } from "next";
-import { Page } from "@/components/Page";
-import { Source, Status, Unavailable } from "@/components/Status";
-import { V } from "@/components/V";
+import { Status, Unavailable } from "./Status";
+import { V } from "./V";
 import * as data from "@/lib/data";
 
-export const metadata: Metadata = { title: "Weekly briefs" };
 const F = "brief.json";
 
-export default function Briefs() {
+// The weekly summary by a free model; every number in it was checked against the exports.
+export function Briefs() {
   const r = data.briefs();
   return (
-    <Page
-      eyebrow="weekly briefs"
-      title="The week in signals"
-      lede="A weekly summary written by a free model. Every number is checked against the exports; a brief that fails the check is not shown."
-    >
+    <section id="brief">
+      <h2 className="sec">Weekly brief</h2>
+      <p className="sub">Written by a free model. Every number is checked; a brief that fails is not shown.</p>
       {r.ok ? (
         <>
           <Status file={F} env={r.data} />
@@ -35,11 +31,10 @@ export default function Briefs() {
               </p>
             </article>
           ))}
-          <Source file={F} env={r.data} />
         </>
       ) : (
         <Unavailable r={r} />
       )}
-    </Page>
+    </section>
   );
 }

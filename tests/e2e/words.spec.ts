@@ -33,3 +33,18 @@ for (const width of [375, 1280]) {
     }
   });
 }
+
+// A figure stays inside its own column, clear of the next one, at every common width.
+for (const width of [375, 768, 1024, 1280, 1440, 1920]) {
+  test(`figures keep clear of each other at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const project = sample().find((p) => p.startsWith("project/"));
+    for (const path of ["", "pipeline/", ...(project ? [project] : [])]) {
+      await page.goto(path);
+      const wide = await page.evaluate(() =>
+        [...document.querySelectorAll(".gauges .g .v")].filter((v) => v.scrollWidth > v.clientWidth + 1).map((v) => v.textContent),
+      );
+      expect(wide, `/${path}`).toEqual([]);
+    }
+  });
+}

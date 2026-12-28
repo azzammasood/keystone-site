@@ -6,7 +6,8 @@ import { Fragment, type CSSProperties, type ReactNode } from "react";
 // (or an explicit <Static> for fixed facts such as a standard's version).
 //
 // `derive` covers counts the page computes from an array: "len", "len:key=value" or
-// "len:key!=value" (values compared as text, so null is "null").
+// "len:key!=value" (values compared as text, so null is "null"). "len:a&b.0.c=x&y" matches every key;
+// "range:key:lo:hi" counts numbers from lo up to, not including, hi.
 export function V({
   src,
   at,
@@ -54,20 +55,21 @@ export const ptr = (...parts: (string | number)[]) =>
 // wrap only after its separators: a <wbr> follows each run of . _ / - : characters.
 const BREAK = /(?<=[._/:-])(?![._/:-])/;
 
-// Advance widths (em) of Syne 800 uppercase with the title's letter-spacing, measured in the
-// browser on 2026-11-09; anything unlisted counts as the widest letter.
+// Advance widths (em) of Sora 600 uppercase with the title's letter-spacing, measured in the
+// browser on 2026-12-28; anything unlisted counts as the widest letter.
 const EM: Record<string, number> = {
-  A: 1.175, B: 1.155, C: 1.331, D: 1.317, E: 1.155, F: 1.143, G: 1.355, H: 1.295, I: 0.435,
-  J: 1.019, K: 1.221, L: 0.958, M: 1.595, N: 1.315, O: 1.345, P: 1.192, Q: 1.345, R: 1.247,
-  S: 1.071, T: 1.115, U: 1.304, V: 1.175, W: 1.897, X: 1.155, Y: 1.085, Z: 1.215,
-  "0": 1.081, "1": 0.544, "2": 1.018, "3": 1.07, "4": 1.109, "5": 1.03, "6": 1.148, "7": 1.149,
-  "8": 1.096, "9": 1.173, "-": 0.605, ".": 0.369, "/": 0.495, ":": 0.369, "@": 1.513, _: 0.995,
+  A: 0.788, B: 0.703, C: 0.814, D: 0.8, E: 0.611, F: 0.575, G: 0.847, H: 0.816, I: 0.341,
+  J: 0.657, K: 0.743, L: 0.568, M: 0.969, N: 0.882, O: 0.88, P: 0.673, Q: 0.88, R: 0.735,
+  S: 0.689, T: 0.625, U: 0.795, V: 0.744, W: 1.077, X: 0.728, Y: 0.67, Z: 0.665,
+  "0": 0.771, "1": 0.44, "2": 0.642, "3": 0.641, "4": 0.677, "5": 0.652,
+  "6": 0.693, "7": 0.611, "8": 0.672, "9": 0.693,
+  "-": 0.522, ".": 0.284, "/": 0.401, ":": 0.284, "@": 1.141, _: 0.6,
 };
 
 // Width in em of the longest run that may not wrap; an identifier heading scales its font down
 // so that run fits the line instead of breaking inside a word (globals.css, h1.title).
 export function longestSegment(text: string): number {
-  const em = (p: string) => [...p.toUpperCase()].reduce((sum, c) => sum + (EM[c] ?? 1.9), 0);
+  const em = (p: string) => [...p.toUpperCase()].reduce((sum, c) => sum + (EM[c] ?? 1.15), 0);
   return Math.round(Math.max(...text.split(BREAK).map(em)) * 100) / 100;
 }
 
