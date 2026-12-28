@@ -53,7 +53,7 @@ export function Architecture() {
   const C = [10, 210, 410, 610, 810];
   return (
     <figure className="arch" data-static="architecture diagram">
-      <div className="arch-scroll">
+      <div className="arch-scroll" role="group" tabIndex={0} aria-label="Architecture diagram">
         <svg viewBox="0 0 1004 400" role="img" aria-labelledby="arch-title arch-desc">
           <title id="arch-title">Keystone architecture</title>
           <desc id="arch-desc">

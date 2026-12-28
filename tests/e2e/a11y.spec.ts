@@ -32,6 +32,19 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
+// Font widths differ by machine, so a table that just fits here may scroll elsewhere. At phone
+// width wide tables always scroll: each must be reachable from the keyboard.
+test.describe("phone width", () => {
+  test.use({ viewport: { width: 375, height: 812 }, reducedMotion: "reduce" });
+  for (const path of sample()) {
+    test(`scrolling tables are focusable: /${path}`, async ({ page }) => {
+      await page.goto(path);
+      const r = await new AxeBuilder({ page }).withRules(["scrollable-region-focusable"]).analyze();
+      expect(r.violations.flatMap((v) => v.nodes.map((n) => String(n.target)))).toEqual([]);
+    });
+  }
+});
+
 test("the intro steps through and lands, and is not shown again in the session", async ({ page }) => {
   test.skip(!hasIntro, "no pipeline_metrics.json in this build");
   await page.goto("");
