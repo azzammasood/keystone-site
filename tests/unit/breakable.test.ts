@@ -5,15 +5,15 @@ import { longestSegment } from "../../src/components/V";
 // estimate must cover the widest letters and split where breakable() inserts <wbr>.
 describe("longestSegment", () => {
   it("measures the longest run between break points, in em", () => {
-    expect(longestSegment("a/b")).toBeCloseTo(1.17 + 0.5, 1); // "a/" then "b"
+    expect(longestSegment("a/b")).toBeCloseTo(0.788 + 0.401, 1); // "a/" then "b"
     expect(longestSegment("doctrine/doctrinemongodbbundle")).toBeGreaterThan(
       longestSegment("doctrine/x"),
     );
   });
   it("weights wide letters", () => {
-    expect(longestSegment("WWWW")).toBeGreaterThan(longestSegment("IIII") * 4);
+    expect(longestSegment("WWWW")).toBeGreaterThan(longestSegment("IIII") * 3);
   });
   it("counts unknown characters as the widest", () => {
-    expect(longestSegment("é")).toBeGreaterThanOrEqual(1.897);
+    expect(longestSegment("é")).toBeGreaterThanOrEqual(1.141);
   });
 });

@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AiHealth } from "@/components/AiHealth";
 import { AskBox } from "@/components/AskBox";
 import { Page } from "@/components/Page";
 import { Limitations, Source, Status, Unavailable } from "@/components/Status";
 import { V } from "@/components/V";
+import { Bars, Panel } from "@/components/charts";
 import * as data from "@/lib/data";
 import type { PreparedRow } from "@/lib/types";
 
@@ -26,14 +27,15 @@ export default function Ask() {
       lede="Ask in plain words. A free model writes one SQL query, code checks it, and your browser runs it over the published tables. Every number comes from the result."
     >
       <AskBox />
-      <h3 style={{ marginTop: 30 }}>Example questions, answered every day</h3>
+      <h2 className="sec">Example questions, answered every day</h2>
       {r.ok ? (
         <>
           <Status file={F} env={r.data} />
+          <div className="cards two">
           {r.data.rows.map((q, i) => {
             const at = `/rows/${i}`;
             return (
-              <article key={q.id} className="card" style={{ marginTop: 22 }}>
+              <article key={q.id} className="card">
                 <h3 className="q">
                   <V src={F} at={`${at}/question`} value={q.question} />
                 </h3>
@@ -43,7 +45,8 @@ export default function Ask() {
                   </span>
                 </p>
                 <p className="prose">
-                  <V src={F} at={`${at}/text`} value={q.text} />
+                  {/* The date the text opens with is shown under the answer. */}
+                  <V src={F} at={`${at}/text`} value={q.text}>{q.text.replace(/^As of [\d-]+ \(the query pack's data end\): /, "")}</V>
                 </p>
                 {q.source === "reference" ? (
                   <p className="sub">
@@ -65,7 +68,20 @@ export default function Ask() {
                     )}
                   </p>
                 ) : null}
-                {q.rows.length ? (
+                {/* Two columns, a name and an amount: a bar chart says it better than a table. */}
+                {q.columns.length === 2 && q.rows.length > 1 && q.rows.every((x) => typeof x[1] === "number") ? (
+                  <Panel title={q.columns[1]!.replaceAll("_", " ")}>
+                    <Bars
+                      rows={q.rows.map((x, k) => ({ x, k })).sort((a, b) => (b.x[1] as number) - (a.x[1] as number)).map(({ x, k }) => ({
+                        key: String(k),
+                        label: <V src={F} at={`${at}/rows/${k}/0`} value={x[0]!}>{x[0] === null ? "no value" : String(x[0]).toLowerCase()}</V>,
+                        value: x[1] as number,
+                        tip: `${x[0] ?? "no value"}: ${(x[1] as number).toLocaleString("en-US")}`,
+                        show: <V src={F} at={`${at}/rows/${k}/1`} value={x[1]!}>{(x[1] as number).toLocaleString("en-US")}</V>,
+                      }))}
+                    />
+                  </Panel>
+                ) : q.rows.length && q.columns.length > 1 ? (
                   <div className="tbl">
                     <table role="table">
                       <thead role="rowgroup">
@@ -110,25 +126,19 @@ export default function Ask() {
                   </details>
                 ) : null}
                 <p className="sub">
-                  {q.model ? (
-                    <>
-                      Planned by <V src={F} at={`${at}/model`} value={q.model} wrap /> ·{" "}
-                    </>
-                  ) : null}
                   data as of <V src={F} at={`${at}/as_of`} value={q.as_of}>{q.as_of ?? "unknown"}</V>
                 </p>
               </article>
             );
           })}
-          <p className="sub" style={{ marginTop: 22 }}>
-            How the language-model features score over time: <Link href="/health/">AI health</Link>.
-          </p>
+          </div>
           <Limitations file={F} env={r.data} />
           <Source file={F} env={r.data} />
         </>
       ) : (
         <Unavailable r={r} />
       )}
+      <AiHealth />
     </Page>
   );
 }

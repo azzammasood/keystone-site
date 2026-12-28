@@ -5,6 +5,8 @@ import { Status, Unavailable } from "@/components/Status";
 import { V } from "@/components/V";
 import { Sea, type Bed } from "@/components/home/Sea";
 import { Gauges, Lifetime } from "@/components/Gauges";
+import { EventsPerDay } from "@/components/charts/pipeline";
+import { RiskSpread } from "@/components/charts/radar";
 import * as data from "@/lib/data";
 import { utc } from "@/lib/format";
 
@@ -86,9 +88,10 @@ export default function Home() {
                 )}
               </span>
             </div>
+            {radar.data.row_count ? <RiskSpread env={radar.data} /> : null}
             <div className="reveal">
               <Status file="radar.json" env={radar.data} />
-              {radar.data.row_count === 0 ? <RadarSkeleton /> : <RadarTable env={radar.data} limit={5} />}
+              {radar.data.row_count === 0 ? <RadarSkeleton /> : <RadarTable env={radar.data} limit={5} brief />}
               <p className="sub" style={{ marginTop: 14 }}>
                 <Link href="/radar/">Open the full radar</Link>
               </p>
@@ -108,7 +111,7 @@ export default function Home() {
             <p className="sub">
               Written by <V src="brief.json" at={`/rows/${brief.data.rows.length - 1}/model`} value={latest.model} />;{" "}
               <V src="brief.json" at={`/rows/${brief.data.rows.length - 1}/detail`} value={latest.detail} />.{" "}
-              <Link href="/briefs/">All briefs</Link>
+              <Link href="/radar/#brief">All briefs</Link>
             </p>
           </details>
         ) : null}
@@ -122,12 +125,13 @@ export default function Home() {
             {m.data.lifetime ? (
               <div className="reveal">
                 <h3>History backfill, all windows</h3>
-                <Lifetime m={m.data} />
+                <Lifetime m={m.data} brief />
               </div>
             ) : null}
             <div className="reveal">
               <h3>Daily ingest</h3>
-              <Gauges m={m.data} />
+              <Gauges m={m.data} brief />
+              <EventsPerDay m={m.data} />
             </div>
             <p className="sub reveal" style={{ marginTop: 18 }}>
               updated{" "}

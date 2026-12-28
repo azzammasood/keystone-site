@@ -4,7 +4,8 @@ import { V } from "./V";
 
 const F = "pipeline_metrics.json";
 
-export function Gauges({ m }: { m: PipelineMetrics }) {
+// `brief` (the home page) leaves out the list of services; Pipeline Live shows it.
+export function Gauges({ m, brief }: { m: PipelineMetrics; brief?: boolean }) {
   const t = m.totals, f = m.freshness, late = f.status === "breach";
   const active = m.engines.filter((e) => e.active);
   return (
@@ -92,6 +93,7 @@ export function Gauges({ m }: { m: PipelineMetrics }) {
           checks passed
         </span>
       </div>
+      {brief ? null : (
       <div className="pills" style={{ marginTop: 20 }}>
         <span style={{ color: "var(--mute)" }}>
           <V src={F} at="/engines" derive="len:active=true" value={active.length} /> of{" "}
@@ -105,13 +107,15 @@ export function Gauges({ m }: { m: PipelineMetrics }) {
           ) : null,
         )}
       </div>
+      )}
     </>
   );
 }
 
 // Lifetime totals of the history backfill (ADR-084): the windows read once, separate from the
 // daily ingest above. Range ends ("last") are exclusive, so they read "until".
-export function Lifetime({ m }: { m: PipelineMetrics }) {
+// `brief` (the home page) leaves out the line per window.
+export function Lifetime({ m, brief }: { m: PipelineMetrics; brief?: boolean }) {
   const l = m.lifetime;
   if (!l) return null;
   return (
@@ -158,6 +162,7 @@ export function Lifetime({ m }: { m: PipelineMetrics }) {
           <div className="s">absent from GH Archive itself</div>
         </div>
       </div>
+      {brief ? null : (
       <div className="line">
         {l.windows.map((w, i) => (
           <span key={w.name}>
@@ -179,6 +184,7 @@ export function Lifetime({ m }: { m: PipelineMetrics }) {
           </span>
         ))}
       </div>
+      )}
     </>
   );
 }

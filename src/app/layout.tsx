@@ -1,11 +1,11 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Mono, Syne } from "next/font/google";
+import { Space_Mono, Sora } from "next/font/google";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
 const mono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-space-mono" });
-const syne = Syne({ subsets: ["latin"], weight: ["600", "800"], variable: "--font-syne" });
+const sora = Sora({ subsets: ["latin"], weight: ["600"], variable: "--font-sora" });
 
 export const metadata: Metadata = {
   title: { default: "Keystone", template: "%s · Keystone" },
@@ -23,7 +23,7 @@ const boot = `(function(d){d.classList.add("js");try{var m=localStorage.getItem(
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${mono.variable} ${syne.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${mono.variable} ${sora.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>
@@ -35,16 +35,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <main id="main">{children}</main>
         <footer className="site">
-          {/* Only pages the top nav does not already link (components/Nav). */}
-          <nav aria-label="More pages">
-            <Link href="/lineage/">Lineage</Link>
-            <Link href="/health/">AI health</Link>
-            <Link href="/catalog/">Catalog</Link>
-            <Link href="/scale/">Scale</Link>
-            <Link href="/briefs/">Weekly briefs</Link>
-            <Link href="/built/">How it&apos;s built</Link>
-            <Link href="/corrections/">Corrections and removal</Link>
-            <Link href="/maker/">The maker</Link>
+          <nav aria-label="More">
+            <Link href="/about/#corrections">Corrections and removal</Link>
+            <a href="https://github.com/azzammasood/keystone-pipeline">Source on GitHub</a>
           </nav>
         </footer>
       </body>

@@ -1,11 +1,10 @@
-import type { Metadata } from "next";
-import { Page } from "@/components/Page";
-import { Source, Status, Unavailable } from "@/components/Status";
-import { V } from "@/components/V";
+import { Source, Status, Unavailable } from "./Status";
+import { V } from "./V";
+import { Bars, Panel } from "./charts";
 import * as data from "@/lib/data";
 import { full } from "@/lib/format";
+import type { BenchmarkRow } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Scale" };
 const F = "benchmarks.json";
 
 function runs(vals: number[] | null, at: string) {
@@ -18,17 +17,42 @@ function runs(vals: number[] | null, at: string) {
   ));
 }
 
-export default function Scale() {
+// The best run of one engine on one input, as a bar.
+function best(b: BenchmarkRow, i: number, key: "wall_s" | "peak_mb", unit: string) {
+  const v = Math.min(...b[key]), k = b[key].indexOf(v);
+  return {
+    key: b.engine,
+    label: <V src={F} at={`/rows/${i}/engine`} value={b.engine} />,
+    value: v,
+    tip: `${b.engine}: ${v.toLocaleString("en-US")} ${unit}`,
+    show: <V src={F} at={`/rows/${i}/${key}/${k}`} value={v}>{v.toLocaleString("en-US")}</V>,
+  };
+}
+
+export function Scale() {
   const r = data.benchmarks();
+  if (!r.ok) return <Unavailable r={r} />;
+  const rungs = [...new Set(r.data.rows.map((b) => b.rung))];
+  const of = (rung: string) => r.data.rows.map((b, i) => ({ b, i })).filter(({ b }) => b.rung === rung);
+  const maxS = Math.max(...r.data.rows.map((b) => Math.min(...b.wall_s)));
+  const maxM = Math.max(...r.data.rows.map((b) => Math.min(...b.peak_mb)));
   return (
-    <Page
-      eyebrow="scale"
-      title="The same rollup on three engines"
-      lede="The same rollup, written once in portable SQL, on DuckDB, Spark and Flink at growing sizes. Every run is listed."
-    >
-      {r.ok ? (
-        <>
-          <Status file={F} env={r.data} />
+    <>
+      <Status file={F} env={r.data} />
+      <div className="panels three">
+        {rungs.map((g) => (
+          <Panel key={g} title="Seconds, best run" note={<V src={F} at={`/rows/${of(g)[0]!.i}/rung`} value={g} />}>
+            <Bars max={maxS} rows={of(g).map(({ b, i }) => best(b, i, "wall_s", "s"))} />
+          </Panel>
+        ))}
+        {rungs.map((g) => (
+          <Panel key={g} title="Peak memory, MB, best run" note={<V src={F} at={`/rows/${of(g)[0]!.i}/rung`} value={g} />}>
+            <Bars max={maxM} rows={of(g).map(({ b, i }) => best(b, i, "peak_mb", "MB"))} />
+          </Panel>
+        ))}
+      </div>
+      <details className="wide">
+        <summary>every run as a table</summary>
           <div className="tbl">
             <table>
               <thead>
@@ -62,11 +86,8 @@ export default function Scale() {
               </tbody>
             </table>
           </div>
-          <Source file={F} env={r.data} />
-        </>
-      ) : (
-        <Unavailable r={r} />
-      )}
-    </Page>
+      </details>
+      <Source file={F} env={r.data} />
+    </>
   );
 }

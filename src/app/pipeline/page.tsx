@@ -3,9 +3,10 @@ import { Gauges, Lifetime } from "@/components/Gauges";
 import { Page } from "@/components/Page";
 import { RunChart } from "@/components/RunChart";
 import { SourceAt, Unavailable } from "@/components/Status";
+import { EventsPerDay, Quotas, StageTime, Windows } from "@/components/charts/pipeline";
 import { V } from "@/components/V";
 import * as data from "@/lib/data";
-import { day, full, secs, utc } from "@/lib/format";
+import { day, full, plain, secs } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Pipeline Live" };
 const F = "pipeline_metrics.json";
@@ -34,7 +35,10 @@ export default function Pipeline() {
       {m.lifetime ? (
         <>
           <h3>History backfill, all windows</h3>
-          <Lifetime m={m} />
+          <Lifetime m={m} brief />
+          <div className="panels">
+            <Windows m={m} />
+          </div>
           <h3>Daily ingest</h3>
         </>
       ) : null}
@@ -42,18 +46,12 @@ export default function Pipeline() {
 
       <h3>Last run</h3>
       <p className="sub">
-        run <V src={F} at="/last_run/run_id" value={m.last_run.run_id} /> · profile{" "}
-        <V src={F} at="/produced_by/profile" value={pb.profile} />
-        {pb.fallback ? (
-          <>
-            {" "}
-            (fallback: <V src={F} at="/produced_by/reason" value={pb.reason ?? ""} />)
-          </>
-        ) : null}
+        profile <V src={F} at="/produced_by/profile" value={pb.profile} />
+        {pb.fallback ? <>{" "}(fallback)</> : null}
       </p>
       <div className="tbl">
         <table>
-          <caption>Each line moves at the stage&apos;s measured records per second; a still line moved no records.</caption>
+          <caption>Each line moves at the stage&apos;s measured speed.</caption>
           <thead>
             <tr>
               <th scope="col">stage</th>
@@ -89,69 +87,31 @@ export default function Pipeline() {
       </div>
 
       <h3>Run history</h3>
-      <RunChart runs={m.history.runs} />
-
-      <h3>Events per day</h3>
-      <div className="tbl">
-        <table>
-          <thead>
-            <tr><th scope="col">day (UTC)</th><th scope="col" className="n">events processed</th></tr>
-          </thead>
-          <tbody>
-            {m.history.daily_volume.map((d, i) => (
-              <tr key={d.date}>
-                <td><V src={F} at={`/history/daily_volume/${i}/date`} value={d.date} /></td>
-                <td className="n"><V src={F} at={`/history/daily_volume/${i}/events_processed`} value={d.events_processed}>{full(d.events_processed)}</V></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="panels">
+        <RunChart runs={m.history.runs} />
+        <EventsPerDay m={m} table />
       </div>
 
-      <h3>Freshness and quality</h3>
-      <ul className="prose">
-        <li>
-          Newest data hour{" "}
-          <V src={F} at="/freshness/newest_data_hour" value={m.freshness.newest_data_hour}>{utc(m.freshness.newest_data_hour)}</V>; status{" "}
-          <V src={F} at="/freshness/status" value={m.freshness.status} />.
-        </li>
-        <li>
-          <V src={F} at="/quality/checks_passed" value={q.checks_passed}>{full(q.checks_passed)}</V> checks passed,{" "}
-          <V src={F} at="/quality/dbt_tests_failed" value={q.dbt_tests_failed} /> dbt tests failed,{" "}
-          <V src={F} at="/quality/quarantined_rows" value={q.quarantined_rows}>{full(q.quarantined_rows)}</V> rows quarantined,{" "}
-          <V src={F} at="/quality/contract_violations" value={q.contract_violations} /> contract violations.
-        </li>
-        <li>
-          Rollup rows <V src={F} at="/totals/rollup_rows" value={m.totals.rollup_rows}>{full(m.totals.rollup_rows)}</V>; backfill from{" "}
-          <V src={F} at="/totals/backfill_window/start" value={m.totals.backfill_window.start}>{day(m.totals.backfill_window.start)}</V> to{" "}
-          <V src={F} at="/totals/backfill_window/end" value={m.totals.backfill_window.end} /> (
-          <V src={F} at="/totals/backfill_window/decision" value={m.totals.backfill_window.decision} />).
-        </li>
-      </ul>
+      {/* Checks passed and freshness are in the gauges above; this line appears only for problems. */}
+      {q.dbt_tests_failed || q.quarantined_rows || q.contract_violations ? (
+        <p className="status" role="status">
+          <span className="state">quality</span>
+          <span>
+            <V src={F} at="/quality/dbt_tests_failed" value={q.dbt_tests_failed} /> dbt tests failed,{" "}
+            <V src={F} at="/quality/quarantined_rows" value={q.quarantined_rows}>{full(q.quarantined_rows)}</V> rows quarantined,{" "}
+            <V src={F} at="/quality/contract_violations" value={q.contract_violations} /> contract violations
+          </span>
+        </p>
+      ) : null}
 
       <h3>Cost and free quotas</h3>
       <p>
         <V src={F} at="/cost/usd" value={m.cost.usd}>${m.cost.usd.toFixed(2)}</V>:{" "}
-        <V src={F} at="/cost/basis" value={m.cost.basis} />.
+        <V src={F} at="/cost/basis" value={m.cost.basis}>{plain(m.cost.basis)}</V>.
       </p>
-      <div className="tbl">
-        <table>
-          <thead>
-            <tr><th scope="col">quota</th><th scope="col" className="n">used</th></tr>
-          </thead>
-          <tbody>
-            {m.cost.free_quota.map((f, i) => (
-              <tr key={f.name}>
-                <td><V src={F} at={`/cost/free_quota/${i}/name`} value={f.name} /></td>
-                <td className="n">
-                  <V src={F} at={`/cost/free_quota/${i}/used_pct`} value={f.used_pct}>
-                    {f.used_pct == null ? "not measured" : `${f.used_pct}%`}
-                  </V>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
+      <div className="panels">
+        <Quotas m={m} />
+        <StageTime m={m} />
       </div>
 
       {pb.probes?.length ? (
@@ -171,7 +131,7 @@ export default function Pipeline() {
       <h3>Services</h3>
       <div className="tbl">
         <table>
-          <caption>Every service the pipeline has evidence of running; active ones ran in the last run.</caption>
+          <caption>Active services ran in the last run.</caption>
           <thead>
             <tr>
               <th scope="col">service</th>

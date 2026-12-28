@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Page } from "@/components/Page";
+import { Scale } from "@/components/Scale";
 import { Static, V } from "@/components/V";
 import * as data from "@/lib/data";
 import { day } from "@/lib/format";
@@ -38,16 +39,18 @@ export default function Stack() {
     <Page
       eyebrow="tech stack"
       title="What runs, and what it proved"
-      lede="Every tool here ran, with evidence. Production tools run on every scheduled job; showcase tools ran once on a full streaming and lakehouse stack."
+      lede="Every tool here ran, with evidence."
+      parts={[["tools", "Tools"], ["scale", "Engine comparison"]]}
     >
       <Architecture />
 
       <p className="sub" style={{ marginTop: 22 }}>
-        <span className="pill prod">production, runs daily</span> <span className="pill show">showcase, ran locally or once</span>{" "}
-        · <Static why="tool count">{production}</Static> production tools. Versions and last runs come from{" "}
-        <code>engines[]</code> in pipeline_metrics.json where the pipeline records them.
+        <span className="pill prod">daily</span> production, every scheduled job ·{" "}
+        <span className="pill show">showcase</span> ran locally or once{" "}
+        · <Static why="tool count">{production}</Static> production tools
       </p>
 
+      <div id="tools" className="layers2">
       {LAYERS.map((layer) => (
         <section key={layer.name} aria-labelledby={`layer-${layer.name}`}>
           <h3 id={`layer-${layer.name}`}>{layer.name}</h3>
@@ -72,7 +75,7 @@ export default function Stack() {
                       ) : null}
                     </div>
                     <span className={`pill ${t.status === "production" ? "prod" : "show"}`}>
-                      {t.status === "production" ? "production, runs daily" : "showcase, ran locally or once"}
+                      {t.status === "production" ? "daily" : "showcase"}
                     </span>
                     <p>
                       <Static why="tool role (pipeline README)">{t.role}</Static>
@@ -97,10 +100,16 @@ export default function Stack() {
           </ul>
         </section>
       ))}
+      </div>
+
+      <section id="scale">
+        <h2 className="sec">The same rollup on three engines</h2>
+        <p className="lede">One rollup, written once in portable SQL, on DuckDB, Spark and Flink at growing sizes.</p>
+        <Scale />
+      </section>
 
       <p className="sub" style={{ marginTop: 32 }}>
-        Logos: Simple Icons (<Static why="licence name">CC0</Static>); trademarks belong to their owners. Tools without an icon there show
-        their initials.
+        Logos: Simple Icons (<Static why="licence name">CC0</Static>); trademarks belong to their owners.
       </p>
     </Page>
   );

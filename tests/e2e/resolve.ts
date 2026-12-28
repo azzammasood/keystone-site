@@ -22,16 +22,28 @@ export function pointer(doc: unknown, ptr: string): unknown {
 }
 
 // The counts a page may derive from an array (see components/V.tsx): "len", "len:key=value",
-// "len:key!=value".
+// "len:key!=value", "len:a&b.0.c=x&y" (every key matches; dots go into objects) and "range:key:lo:hi"
+// (numbers from lo up to, not including, hi).
 export function derive(v: unknown, how: string | null): unknown {
   if (!how) return v;
   if (how === "index") return undefined; // a row number; checked separately
   if (!Array.isArray(v)) throw new Error(`derive ${how} on a non-array`);
   if (how === "len") return v.length;
+  const get = (x: unknown, key: string) =>
+    key.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown> | null | undefined)?.[k], x);
+  const r = /^range:([^:]+):([\d.]+):([\d.]+)$/.exec(how);
+  if (r) {
+    const [, key, lo, hi] = r;
+    return v.filter((x) => {
+      const n = get(x, key!);
+      return typeof n === "number" && n >= Number(lo) && n < Number(hi);
+    }).length;
+  }
   const m = /^len:([^=!]+)(!?)=(.*)$/.exec(how);
   if (!m) throw new Error(`unknown derive ${how}`);
   const [, key, not, want] = m;
-  return v.filter((x) => (String((x as Record<string, unknown>)[key!]) === want) !== (not === "!")).length;
+  const keys = key!.split("&");
+  return v.filter((x) => (keys.map((k) => String(get(x, k))).join("&") === want) !== (not === "!")).length;
 }
 
 export const asText = (v: unknown) => (v !== null && typeof v === "object" ? JSON.stringify(v) : String(v));

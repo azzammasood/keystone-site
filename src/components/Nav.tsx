@@ -7,9 +7,9 @@ import { useEffect, useState } from "react";
 const LINKS = [
   ["/radar/", "Radar"],
   ["/pipeline/", "Pipeline Live"],
-  ["/backtests/", "Backtests"],
+  ["/incidents/", "Incidents"],
   ["/ask/", "Ask"],
-  ["/atlas/", "Atlas"],
+  ["/catalog/", "Data"],
   ["/stack/", "Tech stack"],
   ["/about/", "About"],
 ] as const;

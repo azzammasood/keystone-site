@@ -4,12 +4,12 @@ import * as si from "simple-icons";
 import { tint, type Icon } from "./tools";
 
 type Kind = "src" | "prod" | "show";
-const IC = 20; // logo size in the chip on each box's top edge
+const IC = 14; // logo size in the chip on each box's top edge
 const W = 184, H = 54;
 
 // Logos sit in a chip straddling the box's top edge, clear of the title and subtitle.
 function Chip({ x, y, icons }: { x: number; y: number; icons: Icon[] }) {
-  const w = icons.length * (IC + 4) + 8, cx = x + W - w - 8, cy = y - IC / 2 - 4;
+  const w = icons.length * (IC + 4) + 8, cx = x + W - w - 8, cy = y - IC / 2 - 8;
   return (
     <g className="arch-chip">
       <rect x={cx} y={cy} width={w} height={IC + 8} rx={(IC + 8) / 2} />
