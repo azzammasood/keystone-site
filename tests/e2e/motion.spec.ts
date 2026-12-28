@@ -13,31 +13,30 @@ test.describe("intro", () => {
   for (const [width, height] of [[1366, 650], [1440, 900], [390, 844], [360, 640]] as const) {
     test(`the 3D scene never touches the words or the button: ${width}x${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height });
+      await page.clock.install();
       await page.goto("");
       for (const n of [1, 2, 3]) {
         await expect.poll(() => step(page)).toBe(n);
-        await page.waitForTimeout(2600);
-        // The scene turns all the time, so check a whole turn, not one moment.
-        const gaps = await page.evaluate(() => {
-          const turn = document.querySelector("#intro .spin")!.getAnimations()[0]!;
-          turn.pause();
-          const words = document.querySelector("#intro .st.on")!.lastElementChild!.getBoundingClientRect().bottom;
-          const button = document.querySelector("#intro .pager")!.getBoundingClientRect().top;
-          let above = Infinity, below = Infinity;
-          for (let k = 0; k < 24; k++) {
-            turn.currentTime = (k / 24) * 48_000;
-            for (const el of document.querySelectorAll("#intro .spin > *")) {
-              if (Number(getComputedStyle(el).opacity) < 0.05) continue;
-              const r = el.getBoundingClientRect();
-              above = Math.min(above, r.top - words);
-              below = Math.min(below, button - r.bottom);
-            }
-          }
-          turn.play();
-          return { above, below };
-        });
-        expect(gaps.above).toBeGreaterThan(0);
-        expect(gaps.below).toBeGreaterThan(0);
+        await page.clock.runFor(2600);
+        const [words, scene, button] = await Promise.all(
+          ["#intro .words", "#intro .scene", "#intro .pager"].map((s) => page.locator(s).boundingBox()),
+        );
+        expect(scene!.y).toBeGreaterThanOrEqual(words!.y + words!.height);
+        expect(button!.y).toBeGreaterThanOrEqual(scene!.y + scene!.height);
+        // The scene is drawn inside that box, so it must also never be cut off at the box's edge.
+        // It turns all the time (48 s a turn), so check a whole turn, not one moment.
+        for (let k = 0; k < 24; k++) {
+          await page.clock.fastForward(2000);
+          const ink = await page.evaluate(() => {
+            const cv = document.querySelector<HTMLCanvasElement>("#intro .scene")!;
+            const { width: w, height: h } = cv, ctx = cv.getContext("2d")!;
+            const sum = (x: number, y: number, dx: number, dy: number) =>
+              ctx.getImageData(x, y, dx, dy).data.reduce((a, v) => a + v, 0);
+            return { edge: sum(0, 0, w, 1) + sum(0, h - 1, w, 1) + sum(0, 0, 1, h) + sum(w - 1, 0, 1, h), all: sum(0, 0, w, h) };
+          });
+          expect(ink.all).toBeGreaterThan(0);
+          expect(ink.edge).toBe(0);
+        }
         if (n < 3) await page.locator("#intro .next").click();
       }
     });

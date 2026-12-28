@@ -289,37 +289,19 @@ footer.site a:hover { text-decoration-thickness: 2px; }
 #intro {
   position: fixed; inset: 0; z-index: 50; background: linear-gradient(180deg, var(--bg), color-mix(in srgb, var(--bg2) 55%, var(--bg)));
   display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  gap: 20px; padding: clamp(28px, 9vh, 110px) 0 clamp(20px, 5vh, 56px); transition: opacity 1s ease, filter 1s ease;
+  gap: 20px; padding: clamp(28px, 9vh, 110px) 0 clamp(20px, 5vh, 56px); transition: opacity 1s ease;
 }
-#intro.done { opacity: 0; filter: blur(10px); pointer-events: none; }
+#intro.done { opacity: 0; pointer-events: none; }
 /* Three rows that never share space: the words (all steps stacked in one cell, so the row is as tall
-   as the longest), the 3D scene (scaled by --fit to the room left, see Intro.tsx), the buttons. */
+   as the longest), the 3D scene (a canvas that scales to the room left, see scene.ts), the buttons.
+   Only opacity and transform animate: blurs repaint every frame and made the intro lag. */
 #intro .words { display: grid; flex: none; width: 100%; }
-#intro .st { grid-area: 1 / 1; padding: 0 24px; opacity: 0; transform: translateY(12px); filter: blur(4px); transition: opacity .5s ease, transform .5s ease, filter .5s ease; }
-#intro .st.on { opacity: 1; transform: none; filter: none; transition: opacity .9s ease .5s, transform .9s ease .5s, filter .9s ease .5s; }
+#intro .st { grid-area: 1 / 1; padding: 0 24px; opacity: 0; transform: translateY(12px); transition: opacity .5s ease, transform .5s ease; }
+#intro .st.on { opacity: 1; transform: none; transition: opacity .9s ease .5s, transform .9s ease .5s; }
 #intro .st p { margin: 0 auto; max-width: 640px; font: 800 clamp(21px, 2.8vw, 34px)/1.28 var(--font-syne), sans-serif; letter-spacing: .01em; }
 #intro .st p em { font-style: normal; color: var(--accent); }
 #intro .st small { display: block; margin-top: 14px; font-size: 13px; color: var(--mute); }
-#intro .files { perspective: 1100px; flex: 1 1 0; min-height: 0; width: 100%; overflow: hidden; }
-#intro .world { position: relative; width: 0; height: 0; margin: 0 auto; top: 62%; transform-style: preserve-3d; transform: scale3d(var(--fit, .6), var(--fit, .6), var(--fit, .6)) rotateX(62deg); }
-#intro .spin { position: absolute; transform-style: preserve-3d; animation: turn 48s linear infinite; }
-@keyframes turn { from { transform: rotateZ(-14deg); } to { transform: rotateZ(346deg); } }
-#intro .world i {
-  position: absolute; left: -8px; top: -10px; width: 16px; height: 20px; border: 1px solid var(--accent); border-radius: 2px;
-  background: color-mix(in srgb, var(--accent) 14%, transparent); opacity: 0;
-  transition: transform 1.6s cubic-bezier(.45, 0, .2, 1), opacity 1.2s ease, background 1.2s, border-color 1.2s, box-shadow 1.2s;
-  transition-delay: calc(var(--r) * 2ms);
-}
-#intro .world i.key { background: var(--warn); border-color: var(--warn); box-shadow: 0 0 18px var(--warn); }
-#intro .pl {
-  position: absolute; left: -230px; top: -120px; width: 460px; height: 240px; border: 1px solid var(--accent); border-radius: 6px;
-  background: color-mix(in srgb, var(--accent) 7%, transparent); opacity: 0; transform: translateZ(0);
-  transition: transform 1.6s cubic-bezier(.45, 0, .2, 1), opacity 1.2s ease; display: flex; align-items: flex-end;
-  justify-content: flex-end; padding: 8px 12px; font-size: 12px; color: var(--accent);
-}
-#intro .pl.v { border-color: var(--warn); color: var(--warn); background: color-mix(in srgb, var(--warn) 6%, transparent); transition-delay: .3s; }
-#intro.s2 .pl { opacity: 1; transform: translateZ(60px); }
-#intro.s2 .pl.v { transform: translateZ(120px); }
+#intro .scene { flex: 1 1 0; min-height: 0; width: 100%; display: block; font-family: var(--font-space-mono), monospace; }
 #intro .pager { flex: none; display: flex; flex-direction: column; align-items: center; gap: 14px; }
 #intro .next { font: inherit; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; background: none; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 8px 20px; cursor: pointer; }
 #intro .dots { display: flex; gap: 8px; }
