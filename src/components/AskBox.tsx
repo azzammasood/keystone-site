@@ -124,7 +124,7 @@ export function AskBox() {
             </p>
             <p className="prose">{a.text}</p>
             {a.result && a.result.rows.length ? (
-              <div className="tbl">
+              <div className="tbl" role="group" tabIndex={0} aria-label="Query result">
                 <table className="cards" role="table">
                   <thead role="rowgroup">
                     <tr role="row">

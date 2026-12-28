@@ -82,7 +82,7 @@ export default function Ask() {
                     />
                   </Panel>
                 ) : q.rows.length && q.columns.length > 1 ? (
-                  <div className="tbl">
+                  <div className="tbl" role="group" tabIndex={0} aria-label="Query result">
                     <table role="table">
                       <thead role="rowgroup">
                         <tr role="row">

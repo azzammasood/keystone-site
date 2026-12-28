@@ -49,7 +49,7 @@ export default function Pipeline() {
         profile <V src={F} at="/produced_by/profile" value={pb.profile} />
         {pb.fallback ? <>{" "}(fallback)</> : null}
       </p>
-      <div className="tbl">
+      <div className="tbl" role="group" tabIndex={0} aria-label="Stages of the last run">
         <table>
           <caption>Each line moves at the stage&apos;s measured speed.</caption>
           <thead>
@@ -129,7 +129,7 @@ export default function Pipeline() {
       ) : null}
 
       <h3>Services</h3>
-      <div className="tbl">
+      <div className="tbl" role="group" tabIndex={0} aria-label="Services">
         <table>
           <caption>Active services ran in the last run.</caption>
           <thead>
