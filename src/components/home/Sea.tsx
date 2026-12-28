@@ -36,12 +36,12 @@ export function Sea({ bed, hours, life }: { bed: Bed; hours: number; life?: Intr
     const cv = canvas.current;
     const ctx = cv?.getContext("2d");
     if (!cv || !ctx) return () => io.disconnect();
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    // Soft lines look the same at 1.25x; a device that still cannot keep up drops lower (see loop).
+    let dpr = Math.min(devicePixelRatio || 1, 1.25);
     const size = () => {
       cv.width = innerWidth * dpr;
       cv.height = innerHeight * dpr;
     };
-    size();
 
     const rowsPer = 7, NX = 90, bands = [...bed].reverse();
     const NZ = Math.max(1, bands.length - 1) * rowsPer + 1;
@@ -67,14 +67,23 @@ export function Sea({ bed, hours, life }: { bed: Bed; hours: number; life?: Intr
 
     const col = (v: string) => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
     let acc = col("--accent"), mute = col("--mute");
+    // Lines fade out behind the text column, so the ridges never sit under words. Each line is a
+    // few pieces, each with its own opacity: one gradient stroke per line costs twice as much.
+    const BANDS = 12;
+    const cuts = Array.from({ length: BANDS + 1 }, (_, i) => Math.round((i / BANDS) * (NX - 1)));
+    const clear = (u: number) => (u < 0.7 ? 0.08 + (u / 0.7) * 0.32 : Math.min(1, 0.4 + ((u - 0.7) / 0.3) * 0.6));
     const recolour = () => { acc = col("--accent"); mute = col("--mute"); };
+    size();
     const scheme = matchMedia("(prefers-color-scheme: light)");
     scheme.addEventListener("change", recolour);
     addEventListener("keystone-mode", recolour);
 
-    let tilt = 0.5, target = 0.5, sink = 0, t0 = performance.now(), raf = 0, running = true;
+    const px = new Float32Array(NX), py = new Float32Array(NX);
+    let tilt = 0.5, target = 0.5, sink = 0, t0 = performance.now(), raf = 0, running = false, last = 0, slow = 0;
     const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
-    const onLand = () => (t0 = performance.now());
+    // The intro covers the whole screen, so nothing is drawn behind it until it lands.
+    let covered = document.documentElement.classList.contains("intro");
+    const onLand = () => { covered = false; t0 = performance.now(); onVis(); };
     addEventListener("keystone-landed", onLand);
     const onMove = (e: PointerEvent) => (target = e.clientY / innerHeight);
     addEventListener("pointermove", onMove);
@@ -98,40 +107,42 @@ export function Sea({ bed, hours, life }: { bed: Bed; hours: number; life?: Intr
       const cam = 1.6 + tilt * 1.2 + sink * 1.4, horizon = Hh * (0.36 + tilt * 0.06 - sink * 0.25);
       const fade = 1 - Math.min(1, sink * 1.6) * 0.3;
       ctx.clearRect(0, 0, W, Hh);
-      const proj = (x: number, z: number, h: number) => {
-        const zz = 1 + (z / NZ) * cam;
-        return [W * 0.5 + ((x / (NX - 1) - 0.5) * W * 1.3) / zz, horizon + (Hh * 0.97 - horizon) / zz - (h * rise * Hh * 0.28) / zz] as const;
-      };
+      ctx.lineWidth = 1; // canvas pixels: the browser's fast path for thin lines
+      const textW = W * (innerWidth < 900 ? 1 : 0.62);
       for (let z = NZ - 1; z >= 0; z--) {
         const lit = scan < 0 ? 0 : Math.max(0, 1 - Math.abs(z - scan) / 4);
-        ctx.beginPath();
+        const zz = 1 + (z / NZ) * cam, base = horizon + (Hh * 0.97 - horizon) / zz, up = (rise * Hh * 0.28) / zz, row = H[z]!;
         for (let x = 0; x < NX; x++) {
-          const [sx, sy] = proj(x, z, H[z]?.[x] ?? 0);
-          if (x) ctx.lineTo(sx, sy);
-          else ctx.moveTo(sx, sy);
+          px[x] = W * 0.5 + ((x / (NX - 1) - 0.5) * W * 1.3) / zz;
+          py[x] = base - row[x]! * up;
         }
         ctx.strokeStyle = lit > 0.05 ? acc : mute;
-        ctx.globalAlpha = (lit > 0.05 ? 0.2 + lit * 0.4 : 0.1 + (1 - z / NZ) * 0.22) * fade * Math.min(1, rise * 1.5);
-        ctx.lineWidth = (lit > 0.05 ? 1.25 : 1) * dpr;
-        ctx.stroke();
+        const alpha = (lit > 0.05 ? 0.2 + lit * 0.4 : 0.1 + (1 - z / NZ) * 0.22) * fade * Math.min(1, rise * 1.5);
+        for (let i = 0; i < BANDS; i++) {
+          const from = cuts[i]!, to = cuts[i + 1]!, mid = (px[from]! + px[to]!) / 2;
+          ctx.globalAlpha = alpha * clear(mid / textW);
+          ctx.beginPath();
+          ctx.moveTo(px[from]!, py[from]!);
+          for (let x = from + 1; x <= to; x++) ctx.lineTo(px[x]!, py[x]!);
+          ctx.stroke();
+        }
       }
-      // clear the water behind the text column so the ridges never sit under words
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = "destination-out";
-      const g = ctx.createLinearGradient(0, 0, W * (innerWidth < 900 ? 1 : 0.62), 0);
-      g.addColorStop(0, "rgba(0,0,0,.92)");
-      g.addColorStop(0.7, "rgba(0,0,0,.6)");
-      g.addColorStop(1, "rgba(0,0,0,0)");
-      ctx.fillStyle = g;
-      ctx.fillRect(0, 0, W, Hh);
-      ctx.globalCompositeOperation = "source-over";
     }
     const loop = (now: number) => {
-      draw(now);
       if (running) raf = requestAnimationFrame(loop);
+      // Once risen the seabed drifts slowly: every second frame is enough, and leaves room for
+      // scrolling. The pointer tilt and the rise itself run at the full rate.
+      const calm = now - t0 > 3000 && Math.abs(target - tilt) < 0.01;
+      if (calm && now - last < 28) return;
+      const gap = now - last - (calm ? 16 : 0);
+      last = now;
+      if (gap < 1000) slow = slow * 0.95 + gap * 0.05;
+      if (slow > 24 && dpr > 0.75) { dpr = Math.max(0.75, dpr - 0.25); slow = 0; size(); }
+      draw(now);
     };
     const onVis = () => {
-      running = !document.hidden && !reduced;
+      running = !document.hidden && !reduced && !covered;
       cancelAnimationFrame(raf);
       if (running) raf = requestAnimationFrame(loop);
     };

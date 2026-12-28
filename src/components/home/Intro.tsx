@@ -2,15 +2,13 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { scene, type Scene } from "./scene";
 
 // The reader-paced intro: GH Archive hours (one tile per real hour loaded, or per N hours once
 // there are many) -> the packages and vulnerabilities layers -> the tiles stand up as an arch whose
 // keystone glows -> the landing. Shown on a browser's first visit only; skipped for reduced motion.
 const MAX_TILES = 240;
-const COLS = 19;
-// Room the 3D scene needs at full size (px); a smaller stage scales it down (--fit).
-const SCENE = { w: 600, h: 400 };
-// How long a step's motion runs (globals.css, #intro). Scrolling and held keys wait for it.
+// How long a step's motion runs (scene.ts; globals.css, #intro). Scrolling and held keys wait for it.
 const STEP_MS = 2000;
 const WHEEL_GAP_MS = 250;
 const EXIT_MS = 1100;
@@ -30,54 +28,21 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
   const [gone, setGone] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const next = useRef<HTMLButtonElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const view = useRef<Scene | null>(null);
   const busyUntil = useRef(0);
   const lastWheel = useRef(-Infinity);
 
   useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    const tiles = [...el.querySelectorAll<HTMLElement>(".spin i")];
-    const rows = Math.ceil(count / COLS);
-    const grid = (k: number) =>
-      `translate3d(${((k % COLS) - (COLS - 1) / 2) * 22}px,${(Math.floor(k / COLS) - (rows - 1) / 2) * 26}px,0)`;
-    // Fewer layers when there are few tiles, so the arch still reads as an arch.
-    const layers = Math.min(6, Math.max(1, Math.round(count / 40)));
-    const arcN = Math.ceil(count / layers);
-    const arch = (k: number) => {
-      const j = k % arcN, layer = Math.floor(k / arcN), a = (Math.PI * (j + 0.5)) / arcN;
-      const r = 130 + Math.floor(layer / 3) * 24;
-      return {
-        tf: `translate3d(${(r * Math.cos(a)).toFixed(1)}px,${((layer % 3) - 1) * 20}px,${(r * Math.sin(a) + 10).toFixed(1)}px) rotateX(90deg) rotateY(${(90 - (a * 180) / Math.PI).toFixed(1)}deg)`,
-        key: Math.abs(j - (arcN - 1) / 2) < 1,
-      };
-    };
-    const stage = (n: number) =>
-      tiles.forEach((t, k) => {
-        if (n === 0) t.style.transform = grid(k) + " translateZ(-220px)";
-        if (n === 1) { t.style.transform = grid(k); t.style.opacity = "1"; t.classList.remove("key"); }
-        if (n === 2) t.style.opacity = ".55";
-        if (n === 3) { const p = arch(k); t.style.transform = p.tf; t.style.opacity = "1"; t.classList.toggle("key", p.key); }
-        if (n === 4) { t.style.transform += " translateZ(-520px)"; t.style.opacity = "0"; }
-      });
-    (el as HTMLDivElement & { stage?: (n: number) => void }).stage = stage;
-    stage(0);
-    const id = setTimeout(() => stage(1), 80);
+    if (!canvas.current) return;
+    const s = scene(canvas.current, count);
+    view.current = s;
+    s.go(1);
     next.current?.focus({ preventScroll: true });
-    return () => clearTimeout(id);
+    return () => s.stop();
   }, [count]);
 
-  useEffect(() => {
-    const files = root.current?.querySelector<HTMLElement>(".files");
-    if (!files) return;
-    const fit = () =>
-      files.style.setProperty("--fit", Math.min(1, files.clientWidth / SCENE.w, files.clientHeight / SCENE.h).toFixed(3));
-    fit();
-    const ro = new ResizeObserver(fit);
-    ro.observe(files);
-    return () => ro.disconnect();
-  }, []);
-
-  const stage = (n: number) => (root.current as (HTMLDivElement & { stage?: (n: number) => void }) | null)?.stage?.(n);
+  const stage = (n: number) => view.current?.go(n);
 
   function land() {
     if (done) return;
@@ -91,8 +56,8 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
     setTimeout(() => setGone(true), FADE_MS);
   }
 
-  // Each step takes about 2 s. A click during a step starts the next one at once (the CSS
-  // transitions retarget), and a click after "enter" lands straight away. A held key
+  // Each step takes about 2 s. A click during a step starts the next one at once (the motion
+  // carries on from where it is), and a click after "enter" lands straight away. A held key
   // fires many events, so those (`repeats`) wait until the step has finished.
   function advance(repeats = false) {
     if (done || (repeats && performance.now() < busyUntil.current)) return;
@@ -136,7 +101,7 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
       role="dialog"
       aria-modal="true"
       aria-label="Introduction"
-      className={`${at === 2 ? "s2" : ""} ${done ? "done" : ""}`}
+      className={done ? "done" : ""}
       onClick={() => advance()}
       onWheel={onWheel}
     >
@@ -180,17 +145,7 @@ export function Intro({ hours, life }: { hours: number; life?: IntroLife | null 
           </p>
         </div>
       </div>
-      <div className="files" aria-hidden="true">
-        <div className="world">
-          <div className="spin">
-            <div className="pl">packages</div>
-            <div className="pl v">vulnerabilities</div>
-            {Array.from({ length: count }, (_, k) => (
-              <i key={k} style={{ ["--r" as string]: (k * 37) % count }} />
-            ))}
-          </div>
-        </div>
-      </div>
+      <canvas className="scene" ref={canvas} aria-hidden="true" />
       <div className="pager">
         <button
           ref={next}
