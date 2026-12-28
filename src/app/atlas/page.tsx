@@ -22,6 +22,14 @@ export default function Atlas() {
   const r = data.atlas();
   const p = data.projects();
   const pages = new Set(p.ok ? p.data.rows.map((x) => x.repo_id) : []);
+  // Each labelling model once, with the first place the export names it.
+  const seen = new Map<string, string>();
+  if (r.ok)
+    r.data.rows.forEach((a, i) => {
+      if (!seen.has(a.model)) seen.set(a.model, `/rows/${i}/model`);
+      if (!seen.has(a.second_model)) seen.set(a.second_model, `/rows/${i}/second_model`);
+    });
+  const models = [...seen];
   return (
     <Page
       eyebrow="incident atlas"
@@ -60,6 +68,18 @@ export default function Atlas() {
           </div>
 
           <h3>Labelled advisories</h3>
+          {models.length ? (
+            <p className="sub">
+              Labelled by{" "}
+              {models.map(([name, at], j) => (
+                <V key={name} src={F} at={at} value={name} wrap>
+                  {j ? ", " : ""}
+                  {name}
+                </V>
+              ))}
+              .
+            </p>
+          ) : null}
           {r.data.rows.length ? (
             <div className="tbl">
               <table className="cards" role="table">
@@ -118,10 +138,6 @@ export default function Atlas() {
                         </td>
                         <td role="cell" data-label="labelled">
                           <V src={F} at={`${at}/labelled_at`} value={a.labelled_at}>{day(a.labelled_at)}</V>
-                          <span className="sub">
-                            {" "}by <V src={F} at={`${at}/model`} value={a.model} wrap /> and{" "}
-                            <V src={F} at={`${at}/second_model`} value={a.second_model} wrap />
-                          </span>
                         </td>
                       </tr>
                     );

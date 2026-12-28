@@ -42,9 +42,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <Link href="/catalog/">Catalog</Link>
             <Link href="/scale/">Scale</Link>
             <Link href="/briefs/">Weekly briefs</Link>
-            <Link href="/built/">How it&apos;s built</Link>
             <Link href="/corrections/">Corrections and removal</Link>
-            <Link href="/maker/">The maker</Link>
           </nav>
         </footer>
       </body>

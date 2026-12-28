@@ -26,7 +26,7 @@ export default function CatalogPage() {
     <Page
       eyebrow="catalog"
       title="Every table, documented"
-      lede="Each dataset with its owner, classification, contract and columns. Only public, repository- or package-level tables are ever published."
+      lede="Each dataset with its owner, classification, contract and columns."
     >
       <div className="line" style={{ marginTop: 26 }}>
         <span><b><V src={F} at="/completeness/datasets_complete" value={k.datasets_complete} /></b> of <V src={F} at="/completeness/datasets" value={k.datasets} /> datasets complete</span>

@@ -43,7 +43,8 @@ export default function Ask() {
                   </span>
                 </p>
                 <p className="prose">
-                  <V src={F} at={`${at}/text`} value={q.text} />
+                  {/* The date the text opens with is shown under the answer. */}
+                  <V src={F} at={`${at}/text`} value={q.text}>{q.text.replace(/^As of [\d-]+ \(the query pack's data end\): /, "")}</V>
                 </p>
                 {q.source === "reference" ? (
                   <p className="sub">
@@ -110,11 +111,6 @@ export default function Ask() {
                   </details>
                 ) : null}
                 <p className="sub">
-                  {q.model ? (
-                    <>
-                      Planned by <V src={F} at={`${at}/model`} value={q.model} wrap /> ·{" "}
-                    </>
-                  ) : null}
                   data as of <V src={F} at={`${at}/as_of`} value={q.as_of}>{q.as_of ?? "unknown"}</V>
                 </p>
               </article>

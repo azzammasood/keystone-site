@@ -20,15 +20,15 @@ function pages(n: number, of: number): (number | null)[] {
   return keep.flatMap((k, i) => (i && k - keep[i - 1]! > 1 ? [null, k] : [k]));
 }
 
-type PagerProps = { n: number; of: number; start: number; end: number; total: number; label: string; unscoredPage: number | null };
-function Pager({ n, of, start, end, total, label, unscoredPage }: PagerProps) {
+type PagerProps = { n: number; of: number; start: number; end: number; total: number; label: string; unscoredPage: number | null; brief?: boolean };
+function Pager({ n, of, start, end, total, label, unscoredPage, brief }: PagerProps) {
   return (
     <nav className="pager-rows" aria-label={label}>
-      <span className="sub">
+      {brief ? null : <span className="sub">
         Rows <V src={F} at={ptr("rows", start)} derive="index" value={start + 1} />–
         <V src={F} at={ptr("rows", end - 1)} derive="index" value={end} /> of{" "}
         <V src={F} at="/row_count" value={total} />
-      </span>
+      </span>}
       {of > 1 ? (
         <span className="pages">
           {n > 1 ? <Link href={href(n - 1)} rel="prev" aria-label="Previous page">‹</Link> : <span aria-hidden="true">‹</span>}
@@ -48,7 +48,7 @@ function Pager({ n, of, start, end, total, label, unscoredPage }: PagerProps) {
           {n < of ? <Link href={href(n + 1)} rel="next" aria-label="Next page">›</Link> : <span aria-hidden="true">›</span>}
         </span>
       ) : null}
-      {unscoredPage && unscoredPage !== n ? (
+      {!brief && unscoredPage && unscoredPage !== n ? (
         <Link className="sub" href={href(unscoredPage)}>
           {unscoredPage > n ? "jump to the not-scored list" : "back to the ranked list"}
         </Link>
@@ -101,7 +101,7 @@ export function RadarView({ n }: { n: number }) {
                 <>
                   <Pager {...at} label="Radar pages" />
                   <RadarTable env={r.data} start={start} limit={PER} />
-                  {of > 1 ? <Pager {...at} label="Radar pages, end of table" /> : null}
+                  {of > 1 ? <Pager {...at} label="Radar pages, end of table" brief /> : null}
                 </>
               );
             })()

@@ -19,19 +19,19 @@ export function repoLabel(r: { repo_name: string | null; repo_id: number }, file
 }
 
 // Rows in export order: `limit` rows from row `start` (0-based). Scored rows show the export's
-// rank; unscored rows follow under their own heading with the export's unscored_reason.
-export function RadarTable({ env, start = 0, limit }: { env: Envelope<RadarRow>; start?: number; limit?: number }) {
+// rank (`brief`, the home page, leaves out the caption); unscored rows follow under their own heading with the export's unscored_reason.
+export function RadarTable({ env, start = 0, limit, brief }: { env: Envelope<RadarRow>; start?: number; limit?: number; brief?: boolean }) {
   const rows = env.rows.slice(start, limit ? start + limit : undefined);
   const firstUnscored = env.rows.findIndex((r) => !r.scored);
   return (
     <div className="tbl">
       {/* Below 900px each row stacks as a card (globals.css, table.radar); roles keep the semantics. */}
       <table className="stack radar" role="table">
-        <caption>
+        {brief ? null : <caption>
           Ranked by risk, the product of fragility and criticality signals. Coverage is the share of
           signals that had data. Repositories with too little data are listed after the ranked ones,
           without a rank.
-        </caption>
+        </caption>}
         <thead role="rowgroup">
           <tr role="row">
             <th role="columnheader" scope="col" className="n">#</th>

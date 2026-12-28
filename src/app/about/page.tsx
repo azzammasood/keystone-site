@@ -14,7 +14,6 @@ export default function About() {
     <Page
       eyebrow="about"
       title="The data and the method"
-      lede="What Keystone reads, what it publishes, and what its scores do and do not mean."
     >
       <div className="prose">
         <h3>What it reads</h3>
@@ -48,12 +47,6 @@ export default function About() {
           Repository and package level only. Keystone never publishes, ranks or labels people. Account
           identifiers are replaced by salted keys inside the pipeline and never leave it; activity by
           people appears only as aggregate shares, and bot accounts are filtered out.
-          {r.ok ? (
-            <>
-              {" "}This export&apos;s privacy level:{" "}
-              <V src={F} at="/privacy/level" value={r.data.privacy.level} />.
-            </>
-          ) : null}
         </p>
 
         <h3>What a score means</h3>
@@ -77,6 +70,21 @@ export default function About() {
           Every figure on this site links back to the export it came from; see{" "}
           <Link href="/lineage/">Lineage</Link> and the <Link href="/catalog/">Catalog</Link> for how
           each one was made.
+        </p>
+
+        <h3>This site</h3>
+        <p>
+          A static Next.js site that renders only the pipeline&apos;s exports, after checking each one
+          against its JSON Schema. A test fails the build if any figure on any page does not match
+          its export.
+        </p>
+
+        <h3>Who built this</h3>
+        <p>
+          A non-commercial, open-source project by{" "}
+          <a href="https://github.com/azzammasood">azzammasood</a>: the{" "}
+          <a href="https://github.com/azzammasood/keystone-pipeline">pipeline</a> and{" "}
+          <a href="https://github.com/azzammasood/keystone-site">this site</a>.
         </p>
       </div>
     </Page>

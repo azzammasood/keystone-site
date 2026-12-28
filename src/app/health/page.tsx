@@ -19,7 +19,7 @@ export default function Health() {
     <Page
       eyebrow="language-model features"
       title="AI health"
-      lede="How the language-model features score against hand-written test questions, and which free models answered. The model proposes; code checks."
+      lede="How the language-model features score against hand-written test questions."
     >
       <h3>Golden-set scores</h3>
       <p className="sub">
@@ -35,8 +35,7 @@ export default function Health() {
                 <tr role="row">
                   <th role="columnheader" scope="col">suite</th>
                   <th role="columnheader" scope="col" className="n">score</th>
-                  <th role="columnheader" scope="col">Wilson interval</th>
-                  <th role="columnheader" scope="col">bootstrap interval</th>
+                  <th role="columnheader" scope="col">interval</th>
                   <th role="columnheader" scope="col" className="n">floor</th>
                   <th role="columnheader" scope="col" className="n">passed / scored</th>
                   <th role="columnheader" scope="col" className="n">skipped</th>
@@ -47,28 +46,17 @@ export default function Health() {
                 {ev.data.rows.map((r, i) => {
                   const at = `/rows/${i}`;
                   const w = interval(r.wilson_low, r.wilson_high);
-                  const b = interval(r.bootstrap_low, r.bootstrap_high);
                   return (
                     <tr role="row" key={r.suite}>
                       <td role="cell" className="c-name"><V src={E} at={`${at}/suite`} value={r.suite} /></td>
                       <td role="cell" className="n" data-label="score">
                         <V src={E} at={`${at}/score`} value={r.score}>{r.score == null ? "no data" : share(r.score)}</V>
                       </td>
-                      <td role="cell" data-label="Wilson">
+                      <td role="cell" data-label="interval">
                         {w ? (
                           <>
                             <V src={E} at={`${at}/wilson_low`} value={r.wilson_low}>{share(r.wilson_low!)}</V> to{" "}
                             <V src={E} at={`${at}/wilson_high`} value={r.wilson_high}>{share(r.wilson_high!)}</V>
-                          </>
-                        ) : (
-                          "none"
-                        )}
-                      </td>
-                      <td role="cell" data-label="bootstrap">
-                        {b ? (
-                          <>
-                            <V src={E} at={`${at}/bootstrap_low`} value={r.bootstrap_low}>{share(r.bootstrap_low!)}</V> to{" "}
-                            <V src={E} at={`${at}/bootstrap_high`} value={r.bootstrap_high}>{share(r.bootstrap_high!)}</V>
                           </>
                         ) : (
                           "none"

@@ -16,11 +16,14 @@ export function Explain({ file, at, x }: { file: string; at: string; x: Explanat
       <h3 id="why">Why is this flagged?</h3>
       {x.text ? (
         <div className="prose">
-          {x.text.sentences.map((s, k) => (
-            <p key={k}>
-              <V src={file} at={`${at}/text/sentences/${k}`} value={s} />
-            </p>
-          ))}
+          {/* The "what would change it" sentences are left out: the table below has those numbers. */}
+          {x.text.sentences.map((s, k) =>
+            s.startsWith("With the other signals unchanged") ? null : (
+              <p key={k}>
+                <V src={file} at={`${at}/text/sentences/${k}`} value={s} />
+              </p>
+            ),
+          )}
         </div>
       ) : null}
       <p className="sub">
@@ -32,17 +35,9 @@ export function Explain({ file, at, x }: { file: string; at: string; x: Explanat
         <V src={file} at={`${at}/reference`} value={x.reference} />.{" "}
         {x.text ? (
           <>
-            Wording:{" "}
             <V src={file} at={`${at}/text/source`} value={x.text.source}>
-              {x.text.source === "model" ? "a free language model" : "a fixed template"}
+              {x.text.source === "model" ? "AI-worded." : "Worded from a template."}
             </V>
-            {x.text.model ? (
-              <>
-                {" "}(<V src={file} at={`${at}/text/model`} value={x.text.model} wrap />)
-              </>
-            ) : null}
-            ; every number was filled in by code from the exported figures. A signal, not a
-            prediction.
           </>
         ) : null}
       </p>

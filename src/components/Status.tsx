@@ -33,9 +33,7 @@ export function Source({ file, env }: { file: string; env: Envelope<unknown> }) 
       from <code>{file}</code> · generated{" "}
       <V src={file} at="/generated_at" value={env.generated_at}>
         {utc(env.generated_at)}
-      </V>{" "}
-      · profile <V src={file} at="/produced_by/profile" value={env.produced_by.profile} />
-      {env.produced_by.fallback ? " (fallback)" : ""}
+      </V>
     </p>
   );
 }

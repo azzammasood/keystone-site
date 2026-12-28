@@ -88,7 +88,7 @@ export default function Home() {
             </div>
             <div className="reveal">
               <Status file="radar.json" env={radar.data} />
-              {radar.data.row_count === 0 ? <RadarSkeleton /> : <RadarTable env={radar.data} limit={5} />}
+              {radar.data.row_count === 0 ? <RadarSkeleton /> : <RadarTable env={radar.data} limit={5} brief />}
               <p className="sub" style={{ marginTop: 14 }}>
                 <Link href="/radar/">Open the full radar</Link>
               </p>
@@ -122,12 +122,12 @@ export default function Home() {
             {m.data.lifetime ? (
               <div className="reveal">
                 <h3>History backfill, all windows</h3>
-                <Lifetime m={m.data} />
+                <Lifetime m={m.data} brief />
               </div>
             ) : null}
             <div className="reveal">
               <h3>Daily ingest</h3>
-              <Gauges m={m.data} />
+              <Gauges m={m.data} brief />
             </div>
             <p className="sub reveal" style={{ marginTop: 18 }}>
               updated{" "}

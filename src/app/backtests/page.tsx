@@ -40,7 +40,9 @@ export default function Backtests() {
                   <V src={F} at={`/rows/${i}/outcome`} value={b.outcome} />
                 </span>
               </p>
+              {/* A cut with no data loaded says nothing beyond the outcome above. */}
               {b.points.map((p, j) => {
+                if (!p.hour_coverage && !p.repos.length) return null;
                 const at = `/rows/${i}/points/${j}`;
                 return (
                   <div key={p.cut} style={{ marginTop: 14 }}>

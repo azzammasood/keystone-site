@@ -20,3 +20,8 @@ export const utc = (iso: string | null | undefined) =>
 export const year = (iso: string) => iso.slice(0, 4);
 export const secs = (s: number | null | undefined) =>
   s == null ? "not recorded" : s < 60 ? `${s.toFixed(1)} s` : `${(s / 60).toFixed(1)} min`;
+
+// Notes to the pipeline's own files and decisions, "(ADR-009)" or ", config/policy.yml", mean
+// nothing to a reader: the export keeps them (V's value), the page leaves them out.
+export const plain = (text: string) =>
+  text.replace(/\s*\((?:ADR-\d+|CLAUDE\.md[^)]*|[\w/]+\.yml)\)/g, "").replace(/,\s*[\w/]+\.yml(?=\))/g, "");

@@ -9,7 +9,7 @@ import { full } from "@/lib/format";
 export const metadata: Metadata = { title: "Lineage" };
 const F = "metadata/lineage.json";
 const LAYERS = ["sources", "silver", "stream", "rollup", "warehouse", "published"];
-// A layer shows its first FOLD datasets; the rest fold away (sources lists one per file).
+// A layer shows its first FOLD datasets; the rest fold away.
 const FOLD = 12;
 const anchor = (id: string) => "d-" + id.replace(/[^a-zA-Z0-9]+/g, "-");
 
@@ -24,8 +24,17 @@ export default function LineagePage() {
   }
   const l = r.data;
   const byId = new Map(l.datasets.map((d) => [d.id, d]));
+  // Datasets that share a title (one per archive hour) show once, with how many there are. Only
+  // when the title belongs to one layer, so the count can be traced to the export.
+  const groups = (ds: typeof l.datasets) =>
+    ds.filter((d) => {
+      const same = l.datasets.filter((x) => x.title === d.title);
+      return same[0] === d || same.some((x) => x.layer !== d.layer);
+    });
   const item = (d: (typeof l.datasets)[number]) => {
     const i = l.datasets.indexOf(d);
+    const same = l.datasets.filter((x) => x.title === d.title);
+    const many = same.length > 1 && same.every((x) => x.layer === d.layer);
     return (
       <li key={d.id} id={anchor(d.id)}>
         {d.cataloged ? (
@@ -35,9 +44,15 @@ export default function LineagePage() {
         ) : (
           <V src={F} at={`/datasets/${i}/title`} value={d.title} wrap />
         )}
-        <div className="sub">
-          <V src={F} at={`/datasets/${i}/fields`} derive="len" value={d.fields.length} /> columns
-        </div>
+        {many ? (
+          <div className="sub">
+            <V src={F} at="/datasets" derive={`len:title=${d.title}`} value={same.length} /> files
+          </div>
+        ) : d.fields.length ? (
+          <div className="sub">
+            <V src={F} at={`/datasets/${i}/fields`} derive="len" value={d.fields.length} /> columns
+          </div>
+        ) : null}
       </li>
     );
   };
@@ -45,7 +60,7 @@ export default function LineagePage() {
     <Page
       eyebrow="lineage"
       title="Where every number comes from"
-      lede="Each dataset the pipeline reads or writes, by layer, collected with OpenLineage from the jobs that ran."
+      lede="Each dataset the pipeline reads or writes, by layer."
     >
       <div className="line" style={{ marginTop: 26 }}>
         <span><b><V src={F} at="/summary/datasets" value={l.summary.datasets} /></b> datasets</span>
@@ -57,6 +72,7 @@ export default function LineagePage() {
       <div className="layers">
         {LAYERS.map((layer) => {
           const ds = l.datasets.filter((d) => d.layer === layer);
+          const shown = groups(ds);
           return (
             <section key={layer} aria-labelledby={`layer-${layer}`}>
               <h3 id={`layer-${layer}`}>
@@ -65,11 +81,11 @@ export default function LineagePage() {
                   <V src={F} at="/datasets" derive={`len:layer=${layer}`} value={ds.length} />
                 </span>
               </h3>
-              <ol>{ds.slice(0, FOLD).map(item)}</ol>
-              {ds.length > FOLD ? (
+              <ol>{shown.slice(0, FOLD).map(item)}</ol>
+              {shown.length > FOLD ? (
                 <details>
                   <summary className="sub">show all</summary>
-                  <ol>{ds.slice(FOLD).map(item)}</ol>
+                  <ol>{shown.slice(FOLD).map(item)}</ol>
                 </details>
               ) : null}
             </section>
@@ -78,7 +94,6 @@ export default function LineagePage() {
       </div>
 
       <h3>From an archive hour to a published metric</h3>
-      <p className="sub">The path the lineage gate checks on every run: tables and the jobs between them.</p>
       <ol className="path">
         {l.gate_path.tables.map((id, i) => (
           <li key={`${id}-${i}`} className={id.startsWith("job:") ? "job" : ""}>
