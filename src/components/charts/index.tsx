@@ -6,9 +6,9 @@ import { ChartTip } from "./ChartTip";
 // values in data-tip (ChartTip shows it on hover and focus).
 
 // A titled box around one chart. `note` says how to read it, when that is not obvious.
-export function Panel({ title, note, children, wide }: { title: string; note?: ReactNode; children: ReactNode; wide?: boolean }) {
+export function Panel({ title, note, children, wide, echo }: { title: string; note?: ReactNode; children: ReactNode; wide?: boolean; echo?: boolean }) {
   return (
-    <figure className={`panel${wide ? " wide" : ""}`}>
+    <figure className={`panel${wide ? " wide" : ""}${echo ? " echo" : ""}`}>
       <figcaption>
         <b>{title}</b>
         {note ? <span>{note}</span> : null}
@@ -49,8 +49,8 @@ export function Columns({ cols, from, to, label }: { cols: Column[]; from: React
   return (
     <div className="colbox">
       <ol className={`cols${labelled ? " labelled" : ""}`} aria-label={label}>
-        {cols.map((c) => (
-          <li key={c.key} data-tip={c.tip}>
+        {cols.map((c, i) => (
+          <li key={c.key} data-tip={c.tip} style={{ ["--i" as string]: i }}>
             {c.show ? <span className="vl" style={{ bottom: `calc(${pct(c.value)}% + 4px)` }}>{c.show}</span> : null}
             <i style={{ height: `${pct(c.value)}%` }} aria-hidden="true" />
           </li>
