@@ -1,11 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Space_Mono, Sora } from "next/font/google";
+import { Space_Mono, Sora, Syne } from "next/font/google";
 import Link from "next/link";
 import { Nav } from "@/components/Nav";
 import "./globals.css";
 
 const mono = Space_Mono({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-space-mono" });
 const sora = Sora({ subsets: ["latin"], weight: ["600"], variable: "--font-sora" });
+// The hero and the intro only: its very wide capitals are the site's signature, but tire the eye elsewhere.
+const syne = Syne({ subsets: ["latin"], weight: ["800"], variable: "--font-syne" });
 
 export const metadata: Metadata = {
   title: { default: "Keystone", template: "%s · Keystone" },
@@ -23,7 +25,7 @@ const boot = `(function(d){d.classList.add("js");try{var m=localStorage.getItem(
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${mono.variable} ${sora.variable}`} suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" className={`${mono.variable} ${sora.variable} ${syne.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: boot }} />
       </head>

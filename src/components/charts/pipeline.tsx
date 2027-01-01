@@ -5,12 +5,12 @@ import { Bars, Columns, Panel, Timeline } from "./index";
 
 const F = "pipeline_metrics.json";
 
-export function EventsPerDay({ m, table }: { m: PipelineMetrics; table?: boolean }) {
+export function EventsPerDay({ m, table, echo }: { m: PipelineMetrics; table?: boolean; echo?: boolean }) {
   const d = m.history.daily_volume;
   if (!d.length) return null;
   const end = d.length - 1;
   return (
-    <Panel title="Events processed per day" note="UTC days, oldest first." wide>
+    <Panel title="Events processed per day" note="UTC days, oldest first." wide echo={echo}>
       <Columns
         cols={d.map((x) => ({ key: x.date, value: x.events_processed, tip: `${x.date}: ${full(x.events_processed)} events` }))}
         label="Events processed per day"

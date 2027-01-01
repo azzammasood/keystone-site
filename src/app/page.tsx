@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { Fragment } from "react";
-import { RadarSkeleton, RadarTable } from "@/components/RadarTable";
+import { RadarSkeleton, repoLabel } from "@/components/RadarTable";
 import { Status, Unavailable } from "@/components/Status";
 import { V } from "@/components/V";
 import { Sea, type Bed } from "@/components/home/Sea";
+import { Scope } from "@/components/home/Scope";
 import { Gauges, Lifetime } from "@/components/Gauges";
 import { EventsPerDay } from "@/components/charts/pipeline";
-import { RiskSpread } from "@/components/charts/radar";
 import * as data from "@/lib/data";
-import { utc } from "@/lib/format";
+import { fixed, utc } from "@/lib/format";
 
 const LAYERS = ["sources", "silver", "stream", "rollup", "warehouse", "published"];
 const words = (s: string) =>
@@ -32,7 +32,28 @@ export default function Home() {
         (l) => [l, lin.data.datasets.filter((d) => d.layer === l).map((d) => [d.title, d.fields.length + (links.get(d.id) ?? 0)])] as Bed[number],
       ).filter(([, ds]) => ds.length > 0)
     : [];
+  // The export lists scored repositories first, by rank; the scope numbers the same five.
+  const top = radar.ok ? radar.data.rows.slice(0, 5).filter((r) => r.scored) : [];
   const latest = brief.ok ? brief.data.rows.at(-1) : undefined;
+
+  const found = radar.ok ? (
+    <div className="hero-num reveal">
+      <b>
+        <V src="radar.json" at="/rows" derive="len:scored=true" value={radar.data.rows.filter((r) => r.scored).length} />
+      </b>
+      <span>
+        {radar.data.row_count === 0 ? (
+          "repositories scored so far. Scoring starts once enough history has loaded."
+        ) : (
+          <>
+            scored of <V src="radar.json" at="/row_count" value={radar.data.row_count} /> repositories
+            with activity in the window, ranked by signs of strain. The rest have too little
+            data to rank.
+          </>
+        )}
+      </span>
+    </div>
+  ) : null;
 
   return (
     <>
@@ -72,26 +93,34 @@ export default function Home() {
         <h2 className="reveal">What the scan found</h2>
         {radar.ok ? (
           <>
-            <div className="hero-num reveal">
-              <b>
-                <V src="radar.json" at="/rows" derive="len:scored=true" value={radar.data.rows.filter((r) => r.scored).length} />
-              </b>
-              <span>
-                {radar.data.row_count === 0 ? (
-                  "repositories scored so far. Scoring starts once enough history has loaded."
-                ) : (
-                  <>
-                    scored of <V src="radar.json" at="/row_count" value={radar.data.row_count} /> repositories
-                    with activity in the window, ranked by signs of strain. The rest have too little
-                    data to rank.
-                  </>
-                )}
-              </span>
-            </div>
-            {radar.data.row_count ? <RiskSpread env={radar.data} /> : null}
             <div className="reveal">
               <Status file="radar.json" env={radar.data} />
-              {radar.data.row_count === 0 ? <RadarSkeleton /> : <RadarTable env={radar.data} limit={5} brief />}
+              {top.length === 0 ? (
+                <>
+                  {found}
+                  <RadarSkeleton />
+                </>
+              ) : (
+                <Scope>
+                  {found}
+                  <p className="key">
+                    Each dot is a repository. Nearer the centre: higher risk. Bigger: more depends on it.
+                    Slices: package ecosystems. Point at one to name it, then open it.
+                  </p>
+                  <ol>
+                    {top.map((r, i) => (
+                      <li key={r.repo_id} data-dot={i}>
+                        <Link href={`/project/${r.repo_id}/`}>
+                          <span className="no"><V src="radar.json" at={`/rows/${i}/rank`} value={r.rank} /></span>
+                          <span>{repoLabel(r, "radar.json", `/rows/${i}`)}</span>
+                          <span className="rk"><V src="radar.json" at={`/rows/${i}/risk`} value={r.risk}>{fixed(r.risk, 1)}</V></span>
+                          <span className="why">{r.top_signals.map((x) => x.name.replaceAll("_", " ")).join(" · ")}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ol>
+                </Scope>
+              )}
               <p className="sub" style={{ marginTop: 14 }}>
                 <Link href="/radar/">Open the full radar</Link>
               </p>
@@ -131,7 +160,7 @@ export default function Home() {
             <div className="reveal">
               <h3>Daily ingest</h3>
               <Gauges m={m.data} brief />
-              <EventsPerDay m={m.data} />
+              <EventsPerDay m={m.data} echo />
             </div>
             <p className="sub reveal" style={{ marginTop: 18 }}>
               updated{" "}
