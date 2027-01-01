@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Briefs } from "@/components/Briefs";
 import { Page } from "@/components/Page";
 import { RadarSkeleton, RadarTable } from "@/components/RadarTable";
 import { Source, Status, Unavailable } from "@/components/Status";
@@ -63,7 +62,6 @@ export function RadarView({ n }: { n: number }) {
   const r = data.radar();
   return (
     <Page
-      eyebrow="radar"
       title="Repositories under strain"
       lede="Repositories many packages depend on, ranked by signs of strain. A signal to look closer, never a prediction."
     >
@@ -115,7 +113,6 @@ export function RadarView({ n }: { n: number }) {
             })()
           )}
           <Source file={F} env={r.data} />
-          {n === 1 ? <Briefs /> : null}
         </>
       ) : (
         <Unavailable r={r} />

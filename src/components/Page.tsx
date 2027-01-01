@@ -1,13 +1,11 @@
 import type { ReactNode } from "react";
 
 export function Page({
-  eyebrow,
   title,
   lede,
   parts,
   children,
 }: {
-  eyebrow: string;
   title: ReactNode;
   lede?: ReactNode;
   // Links to the sections of a page that holds several: [id, label].
@@ -16,7 +14,6 @@ export function Page({
 }) {
   return (
     <div className="page">
-      <p className="eyebrow">{eyebrow}</p>
       <h1 className="title">{title}</h1>
       {lede ? <p className="lede">{lede}</p> : null}
       {parts ? (

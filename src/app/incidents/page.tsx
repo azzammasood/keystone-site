@@ -114,7 +114,6 @@ export default function Incidents() {
   }
   return (
     <Page
-      eyebrow="incidents"
       title="Past incidents"
       lede="Known supply-chain incidents, sorted by type, and a test of whether the signals would have shown three of them."
       parts={[["atlas", "Incident Atlas"], ["backtests", "Backtests"]]}

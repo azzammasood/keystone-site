@@ -6,8 +6,8 @@ import { INTRO_SEEN, Intro, type IntroLife } from "./Intro";
 // The seabed: one ridge profile per lineage layer (published at the front), one bump per dataset
 // whose height is its column count plus its lineage links from metadata/lineage.json (square-root
 // scale, so small tables still show). The terrain blends from each layer's profile to the next, so every line carries the
-// data. Also runs the landing (the seabed rises, two sonar pings), the water depth on scroll and the
-// section reveals. Paused when the tab is hidden; still for reduced motion.
+// data. Also runs the landing (the seabed rises once, two sonar pings) and the section reveals. After the
+// rise it is a still picture, so scrolling costs nothing; still from the start for reduced motion.
 export type Bed = [layer: string, datasets: [title: string, fields: number][]][];
 
 export function Sea({ bed, hours, life }: { bed: Bed; hours: number; life?: IntroLife | null }) {
@@ -72,52 +72,41 @@ export function Sea({ bed, hours, life }: { bed: Bed; hours: number; life?: Intr
     const BANDS = 12;
     const cuts = Array.from({ length: BANDS + 1 }, (_, i) => Math.round((i / BANDS) * (NX - 1)));
     const clear = (u: number) => (u < 0.7 ? 0.08 + (u / 0.7) * 0.32 : Math.min(1, 0.4 + ((u - 0.7) / 0.3) * 0.6));
-    const recolour = () => { acc = col("--accent"); mute = col("--mute"); };
+    const recolour = () => { acc = col("--accent"); mute = col("--mute"); redraw(); };
     size();
     const scheme = matchMedia("(prefers-color-scheme: light)");
     scheme.addEventListener("change", recolour);
     addEventListener("keystone-mode", recolour);
 
     const px = new Float32Array(NX), py = new Float32Array(NX);
-    let tilt = 0.5, target = 0.5, sink = 0, t0 = performance.now(), raf = 0, running = false, last = 0, slow = 0;
+    const RISE = 2.4; // seconds
+    let t0 = performance.now(), raf = 0, last = 0, slow = 0;
     const ease = (x: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
     // The intro covers the whole screen, so nothing is drawn behind it until it lands.
     let covered = document.documentElement.classList.contains("intro");
-    const onLand = () => { covered = false; t0 = performance.now(); onVis(); };
+    const onLand = () => { covered = false; t0 = last = performance.now(); raf = requestAnimationFrame(loop); };
     addEventListener("keystone-landed", onLand);
-    const onMove = (e: PointerEvent) => (target = e.clientY / innerHeight);
-    addEventListener("pointermove", onMove);
-    const water = document.getElementById("water");
-    const onScroll = () => {
-      const max = document.documentElement.scrollHeight - innerHeight;
-      sink = max > 0 ? scrollY / max : 0;
-      water?.style.setProperty("--wy", `${60 - sink * 80}%`);
-      if (reduced) draw(performance.now());
-    };
-    addEventListener("scroll", onScroll, { passive: true });
-    const onResize = () => { size(); if (reduced) draw(performance.now()); };
+    // A still picture, except while it rises; then the loop draws it.
+    const redraw = () => { if (!covered) draw(performance.now()); };
+    const onResize = () => { size(); redraw(); };
     addEventListener("resize", onResize);
 
     function draw(now: number) {
       if (!cv || !ctx) return;
       const t = (now - t0) / 1000, W = cv.width, Hh = cv.height;
-      tilt += (target - tilt) * 0.05;
-      const rise = reduced ? 1 : ease(t / 2.4);
-      const scan = reduced ? -1 : ((t - 2) * 2.5) % (NZ + 10);
-      const cam = 1.6 + tilt * 1.2 + sink * 1.4, horizon = Hh * (0.36 + tilt * 0.06 - sink * 0.25);
-      const fade = 1 - Math.min(1, sink * 1.6) * 0.3;
+      const rise = reduced ? 1 : ease(t / RISE), cam = 2.2, horizon = Hh * 0.39;
       ctx.clearRect(0, 0, W, Hh);
       ctx.lineWidth = 1; // canvas pixels: the browser's fast path for thin lines
       const textW = W * (innerWidth < 900 ? 1 : 0.62);
       for (let z = NZ - 1; z >= 0; z--) {
-        const lit = scan < 0 ? 0 : Math.max(0, 1 - Math.abs(z - scan) / 4);
+        const lit = Math.max(0, 1 - z / (NZ * 0.45)); // the nearest lines glow
         const zz = 1 + (z / NZ) * cam, base = horizon + (Hh * 0.97 - horizon) / zz, up = (rise * Hh * 0.28) / zz, row = H[z]!;
         for (let x = 0; x < NX; x++) {
           px[x] = W * 0.5 + ((x / (NX - 1) - 0.5) * W * 1.3) / zz;
           py[x] = base - row[x]! * up;
         }
         ctx.strokeStyle = lit > 0.05 ? acc : mute;
-        const alpha = (lit > 0.05 ? 0.2 + lit * 0.4 : 0.1 + (1 - z / NZ) * 0.22) * fade * Math.min(1, rise * 1.5);
+        const alpha = (lit > 0.05 ? 0.2 + lit * 0.4 : 0.1 + (1 - z / NZ) * 0.22) * Math.min(1, rise * 1.5);
         for (let i = 0; i < BANDS; i++) {
           const from = cuts[i]!, to = cuts[i + 1]!, mid = (px[from]! + px[to]!) / 2;
           ctx.globalAlpha = alpha * clear(mid / textW);
@@ -129,39 +118,24 @@ export function Sea({ bed, hours, life }: { bed: Bed; hours: number; life?: Intr
       }
       ctx.globalAlpha = 1;
     }
-    const loop = (now: number) => {
-      if (running) raf = requestAnimationFrame(loop);
-      // Once risen the seabed drifts slowly: every second frame is enough, and leaves room for
-      // scrolling. The pointer tilt and the rise itself run at the full rate.
-      const calm = now - t0 > 3000 && Math.abs(target - tilt) < 0.01;
-      if (calm && now - last < 28) return;
-      const gap = now - last - (calm ? 16 : 0);
+    function loop(now: number) {
+      const gap = now - last;
       last = now;
       if (gap < 1000) slow = slow * 0.95 + gap * 0.05;
       if (slow > 24 && dpr > 0.75) { dpr = Math.max(0.75, dpr - 0.25); slow = 0; size(); }
       draw(now);
-    };
-    const onVis = () => {
-      running = !document.hidden && !reduced && !covered;
-      cancelAnimationFrame(raf);
-      if (running) raf = requestAnimationFrame(loop);
-    };
-    document.addEventListener("visibilitychange", onVis);
-    onScroll();
-    if (reduced) draw(performance.now());
-    else onVis();
+      if (now - t0 < RISE * 1000) raf = requestAnimationFrame(loop);
+    }
+    if (reduced) redraw();
+    else if (!covered) raf = requestAnimationFrame(loop);
 
     return () => {
-      running = false;
       cancelAnimationFrame(raf);
       io.disconnect();
       scheme.removeEventListener("change", recolour);
       removeEventListener("keystone-mode", recolour);
       removeEventListener("keystone-landed", onLand);
-      removeEventListener("pointermove", onMove);
-      removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);
-      document.removeEventListener("visibilitychange", onVis);
     };
   }, [bed, hours]);
 

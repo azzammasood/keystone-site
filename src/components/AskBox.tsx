@@ -9,12 +9,6 @@ import { askAvailable, openDb } from "@/lib/ask/engine";
 import { askQuestion, type Answer } from "@/lib/ask/session";
 import { turnstileToken, warmTurnstile } from "@/lib/ask/turnstile";
 
-const EXAMPLES = [
-  "Which repositories have the highest fragility on the radar?",
-  "How many advisories of mapped packages are open per ecosystem?",
-  "What advisories does PyPI/requests have?",
-];
-
 const LABEL: Record<Answer["status"], string> = {
   answer: "answered",
   refuse: "refused",
@@ -97,17 +91,6 @@ export function AskBox() {
             {busy ? "asking…" : "ask"}
           </button>
         </div>
-        <p className="sub" style={{ marginTop: 8 }}>
-          Try:{" "}
-          {EXAMPLES.map((ex, i) => (
-            <span key={ex}>
-              {i ? " · " : ""}
-              <button type="button" className="linkish" onClick={() => (setQ(ex), void ask(ex))} disabled={busy}>
-                {ex}
-              </button>
-            </span>
-          ))}
-        </p>
         <div ref={widget} />
       </form>
 

@@ -41,3 +41,17 @@ test.describe("sonar scope", () => {
     await expect(page).toHaveURL(/\/project\/\d+\/$/);
   });
 });
+
+test("home holds still once it has loaded, and shows the weekly brief", async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem("keystone-intro-seen", "1"));
+  await page.goto("");
+  if (scored.length) await expect(page.locator("#brief li")).not.toHaveCount(0);
+  await page.locator("#pipeline").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(3500); // the landing takes about three seconds
+  expect(await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running").length)).toBe(0);
+  const frame = () => page.evaluate(() => (document.querySelector("#sea") as HTMLCanvasElement).toDataURL());
+  const before = await frame();
+  await page.mouse.move(200, 300);
+  await page.waitForTimeout(400);
+  expect(await frame()).toBe(before);
+});
