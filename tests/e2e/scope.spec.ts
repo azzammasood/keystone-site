@@ -36,9 +36,12 @@ test.describe("sonar scope", () => {
       await page.mouse.move(box.x + box.width / 2 + Math.cos(a) * r, box.y + box.height / 2 + Math.sin(a) * r);
     }
     await expect(tip).toContainText(/risk \d+\.\d\d/);
-    await page.mouse.down();
-    await page.mouse.up();
-    await expect(page).toHaveURL(/\/project\/\d+\/$/);
+    const named = (await tip.locator("b").innerText()).trim();
+    const { dots } = await (await page.request.get("scope.json")).json();
+    const id = dots.find((d: unknown[]) => d[1] === named)[0];
+    // Even when the click's position is a little off the hover's, the named dot opens.
+    await dish.evaluate((el, b) => el.dispatchEvent(new MouseEvent("click", { bubbles: true, clientX: b.x + b.width * 0.5, clientY: b.y + b.height * 0.9 })), box);
+    await expect(page).toHaveURL(new RegExp(`/project/${id}/$`));
   });
 });
 

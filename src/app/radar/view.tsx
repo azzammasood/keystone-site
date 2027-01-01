@@ -32,7 +32,7 @@ function Pager({ n, of, start, end, total, label, unscoredPage, brief }: PagerPr
       </span>}
       {of > 1 ? (
         <span className="pages">
-          {n > 1 ? <Link href={href(n - 1)} rel="prev" aria-label="Previous page">‹</Link> : <span aria-hidden="true">‹</span>}
+          {n > 1 ? <Link prefetch={false} href={href(n - 1)} rel="prev" aria-label="Previous page">‹</Link> : <span aria-hidden="true">‹</span>}
           {pages(n, of).map((k, i) =>
             k === null ? (
               <span key={`gap${i}`} aria-hidden="true">…</span>
@@ -41,16 +41,16 @@ function Pager({ n, of, start, end, total, label, unscoredPage, brief }: PagerPr
                 <Static why="page number">{k}</Static>
               </span>
             ) : (
-              <Link key={k} href={href(k)} aria-label={`Page ${k}`}>
+              <Link prefetch={false} key={k} href={href(k)} aria-label={`Page ${k}`}>
                 <Static why="page number">{k}</Static>
               </Link>
             ),
           )}
-          {n < of ? <Link href={href(n + 1)} rel="next" aria-label="Next page">›</Link> : <span aria-hidden="true">›</span>}
+          {n < of ? <Link prefetch={false} href={href(n + 1)} rel="next" aria-label="Next page">›</Link> : <span aria-hidden="true">›</span>}
         </span>
       ) : null}
       {!brief && unscoredPage && unscoredPage !== n ? (
-        <Link className="sub" href={href(unscoredPage)}>
+        <Link prefetch={false} className="sub" href={href(unscoredPage)}>
           {unscoredPage > n ? "jump to the not-scored list" : "back to the ranked list"}
         </Link>
       ) : null}

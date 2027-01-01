@@ -75,7 +75,7 @@ export default function Incidents() {
                 return (
                   <span key={x.repo_id}>
                     {j ? ", " : ""}
-                    {pages.has(x.repo_id) ? <Link href={`/project/${x.repo_id}/`}>{name}</Link> : name}
+                    {pages.has(x.repo_id) ? <Link prefetch={false} href={`/project/${x.repo_id}/`}>{name}</Link> : name}
                   </span>
                 );
               })

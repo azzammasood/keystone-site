@@ -105,7 +105,7 @@ export default function Home() {
                   <ol>
                     {top.map((r, i) => (
                       <li key={r.repo_id} data-dot={i}>
-                        <Link href={`/project/${r.repo_id}/`}>
+                        <Link prefetch={false} href={`/project/${r.repo_id}/`}>
                           <span className="no"><V src="radar.json" at={`/rows/${i}/rank`} value={r.rank} /></span>
                           <span>{repoLabel(r, "radar.json", `/rows/${i}`)}</span>
                           <span className="rk"><V src="radar.json" at={`/rows/${i}/risk`} value={r.risk}>{fixed(r.risk, 1)}</V></span>
@@ -117,7 +117,7 @@ export default function Home() {
                 </Scope>
               )}
               <p className="sub" style={{ marginTop: 14 }}>
-                <Link href="/radar/">Open the full radar</Link>
+                <Link prefetch={false} href="/radar/">Open the full radar</Link>
               </p>
             </div>
           </>
@@ -147,7 +147,7 @@ export default function Home() {
               <V src="pipeline_metrics.json" at="/generated_at" value={m.data.generated_at}>
                 {utc(m.data.generated_at)}
               </V>{" "}
-              · <Link href="/pipeline/">Pipeline Live</Link>
+              · <Link prefetch={false} href="/pipeline/">Pipeline Live</Link>
             </p>
           </>
         ) : (
