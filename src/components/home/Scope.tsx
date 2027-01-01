@@ -29,9 +29,14 @@ export function Scope({ children }: { children: ReactNode }) {
     const cv = canvas.current, box = root.current, ctx = cv?.getContext("2d");
     if (!cv || !box || !ctx) return;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const still = document.createElement("canvas"), sctx = still.getContext("2d")!;
+    // Drawn once per size or colour: the dish at rest, every dot lit, and the five numbered marks.
+    // A frame only copies these three and moves the light, so its cost does not grow with the dots.
+    const layer = () => { const el = document.createElement("canvas"); return { el, g: el.getContext("2d")! }; };
+    const still = layer(), bright = layer(), marks = layer(), light = layer();
+    const sctx = still.g;
     let placed: Placed[] = [], sectors: { name: string; a0: number; a1: number }[] = [];
-    let w = 0, res = 1, raf = 0, seen = false, stopped = false, start = 0, focus = -1, c = colours();
+    let w = 0, cap = 1.5, res = 1, raf = 0, last = 0, slow = 0, seen = false, stopped = false, start = 0, focus = -1, c = colours();
+    const font = getComputedStyle(cv).fontFamily;
     const byRank = new Map<number, Placed>();
 
     function colours() {
@@ -49,10 +54,29 @@ export function Scope({ children }: { children: ReactNode }) {
 
     // Everything that does not move, drawn once per size or colour change.
     function paintStill() {
-      still.width = still.height = Math.round(w * res);
-      sctx.setTransform(res, 0, 0, res, 0, 0);
+      for (const l of [still, bright, marks, light]) {
+        l.el.width = l.el.height = Math.round(w * res);
+        l.g.setTransform(res, 0, 0, res, 0, 0);
+      }
+      bright.g.fillStyle = c.accent;
+      bright.g.beginPath();
+      for (const p of placed) disc(bright.g, p, 1.45);
+      bright.g.fill();
+      const k = marks.g;
+      k.font = `700 ${w < 450 ? 9 : 11}px ${font}`;
+      k.textAlign = "center";
+      k.textBaseline = "middle";
+      placed.slice(0, TOP).forEach((p, i) => {
+        const [x, y] = xy(p);
+        k.fillStyle = c.warn;
+        k.beginPath();
+        k.arc(x, y, w < 450 ? 7 : 9, 0, TAU);
+        k.fill();
+        k.fillStyle = c.bg;
+        k.fillText(String(i + 1), x, y + 0.5);
+      });
       const m = w / 2, r = R();
-      sctx.font = `11px ${getComputedStyle(cv!).fontFamily}`;
+      sctx.font = `11px ${font}`;
       sctx.lineWidth = 1;
       sctx.strokeStyle = c.line;
       for (const k of [0.25, 0.5, 0.75, 1]) { sctx.beginPath(); sctx.arc(m, m, r * k, 0, TAU); sctx.stroke(); }
@@ -99,7 +123,8 @@ export function Scope({ children }: { children: ReactNode }) {
         ctx.closePath();
         ctx.clip();
       }
-      ctx.drawImage(still, 0, 0);
+      ctx.drawImage(still.el, 0, 0);
+      ctx.drawImage(marks.el, 0, 0);
       if (first) ctx.restore();
       ctx.setTransform(res, 0, 0, res, 0, 0);
       if (!reduced) {
@@ -114,19 +139,19 @@ export function Scope({ children }: { children: ReactNode }) {
         ctx.moveTo(m, m);
         ctx.arc(m, m, r, sweep - trail, sweep);
         ctx.fill();
-        // Dots the sweep has just passed, in a few brightness steps so each step is one fill.
-        const steps = 6, lit: Placed[][] = Array.from({ length: steps }, () => []);
-        for (const p of placed) {
-          const behind = (((sweep - p.a) % TAU) + TAU) % TAU;
-          if (behind < trail) lit[Math.floor((behind / TRAIL) * steps)]?.push(p);
-        }
-        ctx.fillStyle = c.accent;
-        lit.forEach((ps, i) => {
-          ctx.globalAlpha = 1 - i / steps;
-          ctx.beginPath();
-          for (const p of ps) disc(ctx, p, 1.7 - (i / steps) * 0.7);
-          ctx.fill();
-        });
+        // The lit dots, seen only through the sweep's fading wedge.
+        const l = light.g;
+        l.globalCompositeOperation = "copy";
+        l.fillStyle = g;
+        l.beginPath();
+        l.moveTo(m, m);
+        l.arc(m, m, r + 2, sweep - trail, sweep);
+        l.fill();
+        l.globalCompositeOperation = "source-in";
+        l.drawImage(bright.el, 0, 0, w, w);
+        ctx.globalAlpha = 1;
+        ctx.drawImage(light.el, 0, 0, w, w);
+        ctx.drawImage(marks.el, 0, 0, w, w);
         ctx.globalAlpha = 0.9;
         ctx.strokeStyle = c.accent;
         ctx.lineWidth = 1.5;
@@ -135,25 +160,19 @@ export function Scope({ children }: { children: ReactNode }) {
         ctx.lineTo(m + Math.cos(sweep) * r, m + Math.sin(sweep) * r);
         ctx.stroke();
       }
-      // The five highest: numbered as in the list, with an echo each time the sweep passes.
-      placed.slice(0, TOP).forEach((p, i) => {
-        const behind = (((sweep - p.a) % TAU) + TAU) % TAU, [x, y] = xy(p);
-        if (first && p.a > sweep) return;
+      // Each of the five echoes when the sweep passes it.
+      if (!reduced) for (const p of placed.slice(0, TOP)) {
+        const echo = ((((sweep - p.a) % TAU) + TAU) % TAU) / 1.6;
+        if (echo >= 1 || (first && p.a > sweep)) continue;
+        const [x, y] = xy(p);
         ctx.strokeStyle = c.warn;
         ctx.lineWidth = 1.5;
-        const echo = behind / 1.6;
-        if (!reduced && echo < 1) { ctx.globalAlpha = 1 - echo; ctx.beginPath(); ctx.arc(x, y, 6 + echo * 26, 0, TAU); ctx.stroke(); }
-        ctx.globalAlpha = 1;
-        ctx.fillStyle = c.warn;
+        ctx.globalAlpha = 1 - echo;
         ctx.beginPath();
-        ctx.arc(x, y, w < 450 ? 7 : 9, 0, TAU);
-        ctx.fill();
-        ctx.fillStyle = c.bg;
-        ctx.font = `700 ${w < 450 ? 9 : 11}px ${font}`;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText(String(i + 1), x, y + 0.5);
-      });
+        ctx.arc(x, y, 6 + echo * 26, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
       const on = byRank.get(focus);
       if (on) {
         const [x, y] = xy(on);
@@ -169,11 +188,9 @@ export function Scope({ children }: { children: ReactNode }) {
       }
       ctx.globalAlpha = 1;
     }
-    const font = getComputedStyle(cv).fontFamily;
-
     const size = () => {
       w = cv.clientWidth;
-      res = Math.min(devicePixelRatio || 1, 2);
+      res = Math.min(devicePixelRatio || 1, cap);
       cv.width = cv.height = Math.round(w * res);
       paintStill();
       draw(performance.now());
@@ -181,6 +198,11 @@ export function Scope({ children }: { children: ReactNode }) {
     const loop = (t: number) => {
       raf = 0;
       if (!seen || document.hidden || stopped) return;
+      const gap = t - last;
+      last = t;
+      // A device that still cannot keep up draws fewer pixels.
+      if (gap < 1000) slow = slow * 0.95 + gap * 0.05;
+      if (slow > 24 && cap > 0.75) { cap -= 0.25; slow = 0; size(); }
       draw(t);
       raf = requestAnimationFrame(loop);
     };
