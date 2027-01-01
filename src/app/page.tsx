@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { Fragment } from "react";
+import { Briefs } from "@/components/Briefs";
 import { RadarSkeleton, repoLabel } from "@/components/RadarTable";
 import { Status, Unavailable } from "@/components/Status";
 import { V } from "@/components/V";
@@ -21,7 +22,6 @@ const words = (s: string) =>
 
 export default function Home() {
   const radar = data.radar();
-  const brief = data.briefs();
   const m = data.metrics();
   const lin = data.lineage();
   // Seabed bump per dataset: its columns plus its lineage links (many sources list no columns).
@@ -34,7 +34,6 @@ export default function Home() {
     : [];
   // The export lists scored repositories first, by rank; the scope numbers the same five.
   const top = radar.ok ? radar.data.rows.slice(0, 5).filter((r) => r.scored) : [];
-  const latest = brief.ok ? brief.data.rows.at(-1) : undefined;
 
   const found = radar.ok ? (
     <div className="hero-num reveal">
@@ -83,13 +82,9 @@ export default function Home() {
             </span>
           </p>
         ) : null}
-        <div className="cue later" aria-hidden="true">
-          dive<i />
-        </div>
       </section>
 
       <section className="dive" id="radar">
-        <p className="eyebrow reveal">radar</p>
         <h2 className="reveal">What the scan found</h2>
         {radar.ok ? (
           <>
@@ -129,25 +124,10 @@ export default function Home() {
         ) : (
           <Unavailable r={radar} />
         )}
-        {latest && latest.text && brief.ok ? (
-          <details className="reveal">
-            <summary>
-              weekly brief · <V src="brief.json" at={`/rows/${brief.data.rows.length - 1}/week`} value={latest.week} />
-            </summary>
-            <p>
-              <V src="brief.json" at={`/rows/${brief.data.rows.length - 1}/text`} value={latest.text} />
-            </p>
-            <p className="sub">
-              Written by <V src="brief.json" at={`/rows/${brief.data.rows.length - 1}/model`} value={latest.model} />;{" "}
-              <V src="brief.json" at={`/rows/${brief.data.rows.length - 1}/detail`} value={latest.detail} />.{" "}
-              <Link href="/radar/#brief">All briefs</Link>
-            </p>
-          </details>
-        ) : null}
+        {radar.ok ? <Briefs radar={radar.data} /> : null}
       </section>
 
       <section className="dive" id="pipeline">
-        <p className="eyebrow reveal">pipeline live</p>
         <h2 className="reveal">What Keystone has read</h2>
         {m.ok ? (
           <>

@@ -11,15 +11,13 @@ import { day, full, plain, secs } from "@/lib/format";
 export const metadata: Metadata = { title: "Pipeline Live" };
 const F = "pipeline_metrics.json";
 
-// Dash period from the stage's measured rate: faster with more records per second, still at 0.
 // Log scale so one busy stage does not make the others look still.
-const period = (rps: number | null) => (rps && rps > 0 ? Math.max(0.15, 3 / Math.log10(10 + rps)) : null);
 
 export default function Pipeline() {
   const r = data.metrics();
   if (!r.ok) {
     return (
-      <Page eyebrow="pipeline live" title="Pipeline Live">
+      <Page title="Pipeline Live">
         <Unavailable r={r} />
       </Page>
     );
@@ -28,7 +26,6 @@ export default function Pipeline() {
   const q = m.quality, pb = m.produced_by;
   return (
     <Page
-      eyebrow="pipeline live"
       title="Pipeline Live"
       lede="What the pipeline read, how fresh it is, what it checked and what it cost."
     >
@@ -64,13 +61,12 @@ export default function Pipeline() {
           </thead>
           <tbody>
             {m.last_run.stages.map((s, i) => {
-              const p = period(s.records_per_second);
               const at = `/last_run/stages/${i}`;
               return (
                 <tr key={`${s.name}-${i}`}>
                   <td>
                     <V src={F} at={`${at}/name`} value={s.name} wrap />
-                    <div className={`flow ${p ? "moving" : ""}`} style={p ? { ["--period" as string]: `${p}s` } : undefined} aria-hidden="true" />
+                    {s.records_per_second ? <div className="flow" aria-hidden="true" /> : null}
                   </td>
                   <td>
                     <V src={F} at={`${at}/service`} value={s.service} /> <V src={F} at={`${at}/version`} value={s.version} />

@@ -20,7 +20,6 @@ export default function About() {
   const weights = (p.ok ? (p.data.rows[0]?.components ?? []) : []).map((c, i) => ({ c, i })).sort((x, y) => y.c.weight - x.c.weight);
   return (
     <Page
-      eyebrow="about"
       title="The data and the method"
       parts={[["data", "Data"], ["score", "Score"], ["limits", "Limitations"], ["site", "Site"], ["corrections", "Corrections"]]}
     >

@@ -10,7 +10,7 @@ const MOVED: Record<string, [to: string, name: string]> = {
   health: ["/ask/#health", "Ask"],
   lineage: ["/catalog/#lineage", "Data"],
   scale: ["/stack/#scale", "Tech stack"],
-  briefs: ["/radar/#brief", "Radar"],
+  briefs: ["/#brief", "the home page"],
   built: ["/about/#site", "About"],
   maker: ["/about/#author", "About"],
   corrections: ["/about/#corrections", "About"],
@@ -24,7 +24,7 @@ export const generateStaticParams = () => Object.keys(MOVED).map((moved) => ({ m
 export default async function Moved({ params }: { params: Promise<{ moved: string }> }) {
   const [to, name] = MOVED[(await params).moved]!;
   return (
-    <Page eyebrow="moved" title="This page has moved">
+    <Page title="This page has moved">
       <meta httpEquiv="refresh" content={`0; url=${BASE}${to}`} />
       <p>
         It is now part of <Link href={to}>{name}</Link>.

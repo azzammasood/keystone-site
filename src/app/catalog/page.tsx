@@ -27,7 +27,7 @@ export default function DataPage() {
   const lr = data.lineage();
   if (!r.ok) {
     return (
-      <Page eyebrow="data" title="Data">
+      <Page title="Data">
         <Unavailable r={r} />
       </Page>
     );
@@ -48,7 +48,6 @@ export default function DataPage() {
   const widest = Math.max(1, ...c.datasets.map((d) => d.columns.length));
   return (
     <Page
-      eyebrow="data"
       title="Data catalog and lineage"
       lede="Every table the pipeline reads or writes, and how one leads to the next."
       parts={[["lineage", "Flow"], ["tables", "Tables"], ["glossary", "Glossary"]]}

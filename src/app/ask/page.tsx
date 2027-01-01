@@ -22,7 +22,6 @@ export default function Ask() {
   const r = data.prepared();
   return (
     <Page
-      eyebrow="ask the radar"
       title="Questions, answered by query"
       lede="Ask in plain words. A free model writes one SQL query, code checks it, and your browser runs it over the published tables. Every number comes from the result."
     >

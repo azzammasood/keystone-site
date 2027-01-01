@@ -41,7 +41,7 @@ export default async function Project({ params }: Props) {
   const { env, row, i } = hit;
   const at = ptr("rows", i);
   return (
-    <Page eyebrow="repository" title={row.repo_name ? <V src={F} at={`${at}/repo_name`} value={row.repo_name} wrap /> : "Repository"}>
+    <Page title={row.repo_name ? <V src={F} at={`${at}/repo_name`} value={row.repo_name} wrap /> : "Repository"}>
       <Status file={F} env={env} />
       {/* Up to SHOWN packages inline; a longer list (some repositories publish hundreds) folds away. */}
       <p className="sub" style={{ marginTop: 14, overflowWrap: "anywhere" }}>

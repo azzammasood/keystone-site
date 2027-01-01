@@ -37,9 +37,7 @@ export default function Stack() {
   const production = LAYERS.flatMap((l) => l.tools).filter((t) => t.status === "production").length;
   return (
     <Page
-      eyebrow="tech stack"
-      title="What runs, and what it proved"
-      lede="Every tool here ran, with evidence."
+      title="Architecture and tools"
       parts={[["tools", "Tools"], ["scale", "Engine comparison"]]}
     >
       <Architecture />
