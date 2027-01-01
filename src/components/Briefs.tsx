@@ -24,7 +24,13 @@ export function Briefs({ radar }: { radar: Envelope<RadarRow> }) {
   const r = data.briefs();
   const scored = radar.rows.filter((x) => x.scored);
   const lead = scored[0];
-  if (!lead) return null;
+  if (!lead)
+    return (
+      <section id="brief" className="brief reveal" aria-labelledby="brief-h">
+        <h3 id="brief-h">Weekly brief</h3>
+        <p className="sub">The brief starts once repositories are scored.</p>
+      </section>
+    );
   const high = radar.rows.filter((x) => x.risk !== null && x.risk >= HIGH).length;
   const names = new Map<string, number>();
   for (const x of scored) {
