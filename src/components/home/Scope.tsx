@@ -189,7 +189,9 @@ export function Scope({ children }: { children: ReactNode }) {
     };
     const onLeave = (e: PointerEvent) => { if (e.pointerType === "touch") return; focus = -1; setTip(null); draw(); };
     const onClick = (e: MouseEvent) => {
-      const p = near(e);
+      // Open the dot that is named. Browsers round a click's position but not a hover's, so looking
+      // it up again can land on its neighbour.
+      const p = (!touch && focus === TOP && byRank.get(TOP)) || near(e);
       if (touch && p !== picked) { picked = p; name(p); }
       else if (p) router.push(`/project/${p.dot[0]}/`);
     };

@@ -38,7 +38,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <main id="main">{children}</main>
         <footer className="site">
           <nav aria-label="More">
-            <Link href="/about/#corrections">Corrections and removal</Link>
+            <Link prefetch={false} href="/about/#corrections">Corrections and removal</Link>
             <a href="https://github.com/azzammasood/keystone-pipeline">Source on GitHub</a>
           </nav>
         </footer>

@@ -57,7 +57,7 @@ export function Briefs({ radar }: { radar: Envelope<RadarRow> }) {
           <b><V src={R} at="/rows/0/risk" value={lead.risk}>{fixed(lead.risk, 1)}</V></b>
           <span>
             is the highest score:{" "}
-            <Link href={`/project/${lead.repo_id}/`}>
+            <Link prefetch={false} href={`/project/${lead.repo_id}/`}>
               <V src={R} at="/rows/0/repo_name" value={lead.repo_name} wrap>{lead.repo_name ?? "unnamed"}</V>
             </Link>.
           </span>

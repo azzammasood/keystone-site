@@ -63,7 +63,7 @@ export function RadarTable({ env, start = 0, limit, brief }: { env: Envelope<Rad
               <tr role="row">
                 <td role="cell" className="n r-rank">{r.rank !== null ? <V src={F} at={`${at}/rank`} value={r.rank} /> : "–"}</td>
                 <td role="cell" className="r-repo">
-                  <Link href={`/project/${r.repo_id}/`}>{repoLabel(r, F, at)}</Link>
+                  <Link prefetch={false} href={`/project/${r.repo_id}/`}>{repoLabel(r, F, at)}</Link>
                 </td>
                 <td role="cell" className="r-pkg">
                   {r.packages.slice(0, PKGS).map((p, j) => (

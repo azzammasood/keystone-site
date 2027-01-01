@@ -27,7 +27,7 @@ export default async function Moved({ params }: { params: Promise<{ moved: strin
     <Page title="This page has moved">
       <meta httpEquiv="refresh" content={`0; url=${BASE}${to}`} />
       <p>
-        It is now part of <Link href={to}>{name}</Link>.
+        It is now part of <Link prefetch={false} href={to}>{name}</Link>.
       </p>
     </Page>
   );

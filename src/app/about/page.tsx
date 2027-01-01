@@ -119,7 +119,7 @@ export default function About() {
             <p>
               This site renders only the pipeline&apos;s exports, after checking each one against its JSON
               Schema. A test fails the build if any figure does not match its export. The{" "}
-              <Link href="/catalog/">data catalog</Link> shows how each one was made.
+              <Link prefetch={false} href="/catalog/">data catalog</Link> shows how each one was made.
             </p>
             <p id="author">
               A non-commercial, open-source project by{" "}
